@@ -1,441 +1,293 @@
 """
-AlgoPlay - Interactive 3D Vibe Dashboard
-A futuristic, zero-clutter landing experience featuring a 60-FPS mouse-reactive 3D particle
-stage (Cosmos, 3D Wave, Helix), brief intro lines, and clean navigation launchers.
-No algorithm list walls.
+AlgoPlay - Frameless 3D Holographic Home Experience
+Centered CSS 3D gyroscope floating directly over the live 3D cyber-grid cosmos,
+clean 2-line project intro, translucent frosted-glass steps, and zero algorithm clutter.
 """
 
 import streamlit as st
 from utils.helpers import init_session_state
 
 
-def _render_3d_interactive_hero():
-    """Renders a self-contained 60-FPS 3D interactive particle stage with AlgoPlay hero typography."""
-    hero_html = """
-    <!DOCTYPE html>
-    <html>
-    <head>
-    <meta charset="utf-8" />
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: transparent;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            user-select: none;
-        }
-        .stage {
-            position: relative;
-            width: 100%;
-            height: 410px;
-            border-radius: 20px;
-            overflow: hidden;
-            background:
-                radial-gradient(circle at 75% 45%, rgba(56, 189, 248, 0.14) 0%, transparent 50%),
-                radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.16) 0%, transparent 50%),
-                linear-gradient(135deg, rgba(10, 16, 34, 0.92) 0%, rgba(6, 10, 22, 0.96) 100%);
-            border: 1px solid rgba(56, 189, 248, 0.30);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 0 35px rgba(56, 189, 248, 0.08);
-        }
-        canvas {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            display: block;
-            cursor: crosshair;
-        }
-        .overlay {
-            position: relative;
-            z-index: 2;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: 36px 44px;
-            max-width: 58%;
-            pointer-events: none;
-        }
-        .pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            width: fit-content;
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.10em;
-            text-transform: uppercase;
-            color: #38BDF8;
-            background: rgba(56, 189, 248, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            backdrop-filter: blur(8px);
-            margin-bottom: 16px;
-        }
-        .dot-live {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #34D399;
-            box-shadow: 0 0 10px #34D399;
-            animation: pulse 1.8s infinite;
-        }
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.45); opacity: 0.55; }
-        }
-        h1 {
-            font-size: 56px;
-            font-weight: 800;
-            line-height: 1.02;
-            letter-spacing: -0.03em;
-            margin-bottom: 14px;
-            background: linear-gradient(95deg, #FFFFFF 0%, #38BDF8 55%, #A78BFA 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .desc {
-            font-size: 16px;
-            line-height: 1.65;
-            color: #CBD5E1;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
-            max-width: 520px;
-        }
-        .hint {
-            margin-top: 20px;
-            font-size: 12px;
-            color: #94A3B8;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .controls {
-            position: absolute;
-            right: 22px;
-            bottom: 20px;
-            z-index: 3;
-            display: flex;
-            gap: 8px;
-            background: rgba(15, 23, 42, 0.70);
-            padding: 6px;
-            border-radius: 12px;
-            border: 1px solid rgba(148, 163, 184, 0.22);
-            backdrop-filter: blur(10px);
-        }
-        .mode-btn {
-            background: transparent;
-            border: 1px solid transparent;
-            color: #94A3B8;
-            font-size: 12px;
-            font-weight: 600;
-            padding: 7px 13px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .mode-btn:hover {
-            color: #F8FAFC;
-            background: rgba(56, 189, 248, 0.14);
-        }
-        .mode-btn.active {
-            color: #FFFFFF;
-            background: rgba(2, 132, 199, 0.85);
-            border-color: rgba(56, 189, 248, 0.65);
-            box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
-        }
-        @media (max-width: 780px) {
-            .overlay { max-width: 100%; padding: 24px; }
-            h1 { font-size: 40px; }
-            .desc { font-size: 14px; }
-        }
-    </style>
-    </head>
-    <body>
-    <div class="stage" id="stage">
-        <canvas id="canvas3d"></canvas>
-        <div class="overlay">
-            <div class="pill"><span class="dot-live"></span> Interactive Visual Experience</div>
-            <h1>AlgoPlay</h1>
-            <p class="desc">
-                Where abstract data ideas turn into living 3D motion. Shape raw points with your own hands, watch logic think step-by-step, and explore hidden patterns through pure play.
-            </p>
-            <div class="hint">✨ Move cursor to tilt 3D space &nbsp;•&nbsp; Click anywhere to emit an energy wave</div>
-        </div>
-        <div class="controls">
-            <button class="mode-btn active" onclick="setShape('cosmos', this)">🌌 Cosmos</button>
-            <button class="mode-btn" onclick="setShape('wave', this)">🌊 3D Wave</button>
-            <button class="mode-btn" onclick="setShape('helix', this)">🧬 Helix</button>
-        </div>
-    </div>
-
-    <script>
-        const canvas = document.getElementById('canvas3d');
-        const ctx = canvas.getContext('2d');
-        const stage = document.getElementById('stage');
-
-        let W = 0, H = 0, dpr = 1;
-        function resize() {
-            dpr = window.devicePixelRatio || 1;
-            W = stage.clientWidth;
-            H = stage.clientHeight;
-            canvas.width = W * dpr;
-            canvas.height = H * dpr;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-        window.addEventListener('resize', resize);
-        resize();
-
-        const N = 190;
-        const PALETTE = ['#38BDF8', '#818CF8', '#34D399', '#F43F5E', '#A78BFA'];
-        const particles = [];
-        let currentShape = 'cosmos';
-        let time = 0;
-        let mouseX = 0, mouseY = 0;
-        let targetRotX = 0.25, targetRotY = 0;
-        let rotX = 0.25, rotY = 0;
-        let pulseStrength = 0;
-
-        for (let i = 0; i < N; i++) {
-            particles.push({
-                i: i,
-                x: (Math.random() - 0.5) * 300,
-                y: (Math.random() - 0.5) * 300,
-                z: (Math.random() - 0.5) * 300,
-                tx: 0, ty: 0, tz: 0,
-                color: PALETTE[i % PALETTE.length],
-                size: 1.8 + (i % 4) * 0.75
-            });
-        }
-
-        function computeTargets(shape, t) {
-            const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-            for (let i = 0; i < N; i++) {
-                const p = particles[i];
-                if (shape === 'cosmos') {
-                    if (i < N - 35) {
-                        const k = i / (N - 35);
-                        const y = 1 - k * 2;
-                        const radius = Math.sqrt(Math.max(0, 1 - y * y));
-                        const theta = goldenAngle * i;
-                        const r = 135;
-                        p.tx = Math.cos(theta) * radius * r;
-                        p.ty = y * r;
-                        p.tz = Math.sin(theta) * radius * r;
-                    } else {
-                        const ringIdx = i - (N - 35);
-                        const angle = (ringIdx / 35) * Math.PI * 2;
-                        const r = 190;
-                        p.tx = Math.cos(angle) * r;
-                        p.ty = Math.sin(angle * 2) * 18;
-                        p.tz = Math.sin(angle) * r;
-                    }
-                } else if (shape === 'wave') {
-                    const cols = 19, rows = 10;
-                    const c = i % cols;
-                    const r = Math.floor(i / cols);
-                    const wx = (c - (cols - 1) / 2) * 24;
-                    const wz = (r - (rows - 1) / 2) * 28;
-                    const dist = Math.sqrt(wx * wx + wz * wz);
-                    const wy = Math.sin(dist * 0.045 - t * 2.4) * 46;
-                    p.tx = wx;
-                    p.ty = wy;
-                    p.tz = wz;
-                } else {
-                    // 3D Double Helix
-                    const strand = i % 2 === 0 ? 1 : -1;
-                    const frac = (i / N) - 0.5;
-                    const angle = frac * Math.PI * 5.5 + (strand === -1 ? Math.PI : 0);
-                    const r = 98;
-                    p.tx = Math.cos(angle) * r;
-                    p.ty = frac * 280;
-                    p.tz = Math.sin(angle) * r;
-                }
-            }
-        }
-
-        window.setShape = function(shape, btnEl) {
-            currentShape = shape;
-            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-            if (btnEl) btnEl.classList.add('active');
-            pulseStrength = 1.0;
-        };
-
-        stage.addEventListener('mousemove', (e) => {
-            const rect = stage.getBoundingClientRect();
-            const nx = ((e.clientX - rect.left) / rect.width) - 0.5;
-            const ny = ((e.clientY - rect.top) / rect.height) - 0.5;
-            mouseX = nx;
-            mouseY = ny;
-        });
-
-        stage.addEventListener('click', (e) => {
-            if (e.target.classList.contains('mode-btn')) return;
-            pulseStrength = 1.4;
-        });
-
-        function project(x, y, z) {
-            const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-            const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-
-            let x1 = x * cosY - z * sinY;
-            let z1 = z * cosY + x * sinY;
-            let y2 = y * cosX - z1 * sinX;
-            let z2 = z1 * cosX + y * sinX;
-
-            const fov = 480;
-            const scale = fov / Math.max(80, fov + z2 + 120);
-            const centerX = W > 780 ? W * 0.72 : W * 0.50;
-            const centerY = H * 0.50;
-            return {
-                sx: centerX + x1 * scale,
-                sy: centerY + y2 * scale,
-                scale: scale,
-                depth: z2
-            };
-        }
-
-        function animate() {
-            if (W === 0 || H === 0) resize();
-            time += 0.016;
-            pulseStrength *= 0.93;
-            targetRotY += 0.0045 + mouseX * 0.012;
-            targetRotX = 0.25 + mouseY * 0.55;
-            rotY += (targetRotY - rotY) * 0.08;
-            rotX += (targetRotX - rotX) * 0.08;
-
-            computeTargets(currentShape, time);
-            ctx.clearRect(0, 0, W, H);
-
-            const projected = [];
-            for (let i = 0; i < N; i++) {
-                const p = particles[i];
-                const boost = 1 + pulseStrength * 0.28;
-                p.x += (p.tx * boost - p.x) * 0.075;
-                p.y += (p.ty * boost - p.y) * 0.075;
-                p.z += (p.tz * boost - p.z) * 0.075;
-
-                const proj = project(p.x, p.y, p.z);
-                projected.push({ p, ...proj });
-            }
-
-            // Sort back-to-front for crisp 3D depth
-            projected.sort((a, b) => b.depth - a.depth);
-
-            // Draw subtle glowing energy connections between nearby front particles
-            ctx.lineWidth = 0.75;
-            for (let i = 0; i < projected.length; i++) {
-                const a = projected[i];
-                if (a.depth > 140) continue;
-                for (let j = i + 1; j < Math.min(i + 10, projected.length); j++) {
-                    const b = projected[j];
-                    const dx = a.sx - b.sx;
-                    const dy = a.sy - b.sy;
-                    const d2 = dx * dx + dy * dy;
-                    if (d2 < 3200) {
-                        const alpha = (1 - d2 / 3200) * 0.26 * Math.min(1, a.scale);
-                        ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
-                        ctx.beginPath();
-                        ctx.moveTo(a.sx, a.sy);
-                        ctx.lineTo(b.sx, b.sy);
-                        ctx.stroke();
-                    }
-                }
-            }
-
-            // Draw glowing 3D particles
-            for (let i = 0; i < projected.length; i++) {
-                const item = projected[i];
-                const r = Math.max(0.8, item.p.size * item.scale * 1.15);
-                const alpha = Math.max(0.18, Math.min(0.95, item.scale * 0.95));
-
-                ctx.beginPath();
-                ctx.arc(item.sx, item.sy, r, 0, Math.PI * 2);
-                ctx.fillStyle = item.p.color;
-                ctx.globalAlpha = alpha;
-                ctx.fill();
-
-                if (r > 2.2) {
-                    ctx.beginPath();
-                    ctx.arc(item.sx, item.sy, r * 2.2, 0, Math.PI * 2);
-                    ctx.fillStyle = item.p.color;
-                    ctx.globalAlpha = alpha * 0.14;
-                    ctx.fill();
-                }
-            }
-            ctx.globalAlpha = 1.0;
-
-            requestAnimationFrame(animate);
-        }
-
-        animate();
-    </script>
-    </body>
-    </html>
-    """
-    st.iframe(hero_html, height=420, alt="AlgoPlay 3D Interactive Stage")
-
-
 def render_home_page():
     init_session_state()
 
-    # 1. Interactive 60-FPS 3D Cosmic Hero Stage (Zero algorithm jargon!)
-    _render_3d_interactive_hero()
+    st.markdown(
+        """
+        <style>
+        @keyframes spinOrbit1 {
+            0%   { transform: rotateX(68deg) rotateY(14deg) rotateZ(0deg); }
+            100% { transform: rotateX(68deg) rotateY(14deg) rotateZ(360deg); }
+        }
+        @keyframes spinOrbit2 {
+            0%   { transform: rotateX(56deg) rotateY(-48deg) rotateZ(0deg); }
+            100% { transform: rotateX(56deg) rotateY(-48deg) rotateZ(-360deg); }
+        }
+        @keyframes spinOrbit3 {
+            0%   { transform: rotateX(-64deg) rotateY(32deg) rotateZ(0deg); }
+            100% { transform: rotateX(-64deg) rotateY(32deg) rotateZ(360deg); }
+        }
+        @keyframes coreBreathe {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 36px rgba(56, 189, 248, 0.85), 0 0 75px rgba(139, 92, 246, 0.45); }
+            50%      { transform: scale(1.12); box-shadow: 0 0 54px rgba(56, 189, 248, 1.0), 0 0 110px rgba(52, 211, 153, 0.55); }
+        }
+        @keyframes waveBar {
+            0%, 100% { transform: scaleY(0.35); opacity: 0.45; }
+            50%      { transform: scaleY(1.0); opacity: 1.0; }
+        }
+
+        .holo-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 18px 16px 10px 16px;
+        }
+
+        /* True 3D CSS Holographic Gyroscope */
+        .gyro-scene {
+            width: 150px;
+            height: 150px;
+            perspective: 900px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            position: relative;
+        }
+        .gyro-space {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .gyro-core {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #FFFFFF, #38BDF8 55%, #6366F1 100%);
+            animation: coreBreathe 3.2s ease-in-out infinite;
+            position: relative;
+            z-index: 3;
+        }
+        .gyro-ring {
+            position: absolute;
+            width: 136px;
+            height: 136px;
+            border-radius: 50%;
+            transform-style: preserve-3d;
+        }
+        .gyro-ring::after {
+            content: "";
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            transform: translateX(-50%);
+        }
+        .ring-cyan {
+            border: 2px solid rgba(56, 189, 248, 0.72);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+            animation: spinOrbit1 6.5s linear infinite;
+        }
+        .ring-cyan::after {
+            background: #38BDF8;
+            box-shadow: 0 0 12px #38BDF8;
+        }
+        .ring-violet {
+            width: 118px;
+            height: 118px;
+            border: 2px solid rgba(167, 139, 250, 0.72);
+            box-shadow: 0 0 18px rgba(167, 139, 250, 0.28);
+            animation: spinOrbit2 8.2s linear infinite;
+        }
+        .ring-violet::after {
+            background: #A78BFA;
+            box-shadow: 0 0 12px #A78BFA;
+        }
+        .ring-mint {
+            width: 150px;
+            height: 150px;
+            border: 1.5px dashed rgba(52, 211, 153, 0.65);
+            animation: spinOrbit3 11s linear infinite;
+        }
+        .ring-mint::after {
+            background: #34D399;
+            box-shadow: 0 0 12px #34D399;
+        }
+
+        .vibe-kicker {
+            display: inline-block;
+            padding: 5px 16px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: #7DD3FC;
+            background: rgba(56, 189, 248, 0.10);
+            border: 1px solid rgba(56, 189, 248, 0.30);
+            backdrop-filter: blur(10px);
+            margin-bottom: 12px;
+        }
+
+        .vibe-title {
+            font-size: 4.1rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            line-height: 1.02;
+            margin: 0 0 12px 0;
+            background: linear-gradient(95deg, #FFFFFF 0%, #38BDF8 48%, #C4B5FD 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 6px 24px rgba(56, 189, 248, 0.25));
+        }
+
+        .vibe-sub {
+            max-width: 640px;
+            font-size: 1.08rem;
+            line-height: 1.65;
+            color: #CBD5E1;
+            margin: 0 auto 22px auto;
+        }
+
+        /* Subtle Ambient Audio/Data Pulse Equalizer */
+        .pulse-eq {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 24px;
+            margin-bottom: 26px;
+        }
+        .eq-bar {
+            width: 3px;
+            height: 22px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #38BDF8, #A78BFA);
+            animation: waveBar 1.4s ease-in-out infinite;
+        }
+
+        /* Translucent Floating Glass Steps */
+        .glass-step-card {
+            background: rgba(10, 17, 36, 0.48);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 16px;
+            padding: 20px 22px;
+            transition: all 0.25s ease;
+            min-height: 122px;
+        }
+        .glass-step-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(56, 189, 248, 0.45);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(56, 189, 248, 0.12);
+        }
+        .step-code {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            margin-bottom: 6px;
+        }
+        </style>
+
+        <div class="holo-wrap">
+            <div class="gyro-scene">
+                <div class="gyro-space">
+                    <div class="gyro-ring ring-mint"></div>
+                    <div class="gyro-ring ring-cyan"></div>
+                    <div class="gyro-ring ring-violet"></div>
+                    <div class="gyro-core"></div>
+                </div>
+            </div>
+
+            <div class="vibe-kicker">✦ Visual Intelligence Playground ✦</div>
+            <h1 class="vibe-title">AlgoPlay</h1>
+            <p class="vibe-sub">
+                Turn abstract data into living 3D motion — place points with your own hands, watch visual logic unfold step-by-step, and master core intuition through effortless play.
+            </p>
+
+            <div class="pulse-eq">
+                <div class="eq-bar" style="animation-delay: 0.0s;"></div>
+                <div class="eq-bar" style="animation-delay: 0.15s;"></div>
+                <div class="eq-bar" style="animation-delay: 0.30s;"></div>
+                <div class="eq-bar" style="animation-delay: 0.45s;"></div>
+                <div class="eq-bar" style="animation-delay: 0.60s;"></div>
+                <div class="eq-bar" style="animation-delay: 0.45s;"></div>
+                <div class="eq-bar" style="animation-delay: 0.30s;"></div>
+                <div class="eq-bar" style="animation-delay: 0.15s;"></div>
+                <div class="eq-bar" style="animation-delay: 0.0s;"></div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # 3 Frosted Translucent Pillars Floating Over the 3D Grid (Zero Algorithm Names!)
+    g1, g2, g3 = st.columns(3, gap="medium")
+
+    with g1:
+        st.markdown(
+            """
+            <div class="glass-step-card">
+                <div class="step-code" style="color: #38BDF8;">01 · SHAPE</div>
+                <h4 style="margin: 0 0 6px 0; color: #F8FAFC;">Live Point Sandboxes</h4>
+                <p style="margin: 0; color: #94A3B8; font-size: 0.90rem; line-height: 1.5;">
+                    Drop coordinates, inject outliers, or upload CSVs to see geometry bend in real time.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with g2:
+        st.markdown(
+            """
+            <div class="glass-step-card">
+                <div class="step-code" style="color: #34D399;">02 · UNDERSTAND</div>
+                <h4 style="margin: 0 0 6px 0; color: #F8FAFC;">Animated Step Clarity</h4>
+                <p style="margin: 0; color: #94A3B8; font-size: 0.90rem; line-height: 1.5;">
+                    Watch patterns grow node-by-node with friendly explanations instead of heavy formulas.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with g3:
+        st.markdown(
+            """
+            <div class="glass-step-card">
+                <div class="step-code" style="color: #A78BFA;">03 · MASTER</div>
+                <h4 style="margin: 0 0 6px 0; color: #F8FAFC;">Arena & Quests</h4>
+                <p style="margin: 0; color: #94A3B8; font-size: 0.90rem; line-height: 1.5;">
+                    Compare ideas head-to-head and sharpen instincts with guided 10-question challenges.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     st.write("")
+    st.write("")
 
-    # 2. Three Minimal Experience Pillars (Pure Vibe — No Algorithm List Wall!)
-    c1, c2, c3 = st.columns(3, gap="medium")
-
-    with c1:
-        st.markdown(
-            """
-            <div class="glass-card" style="min-height: 165px; border-top: 3px solid #38BDF8;">
-                <span class="stat-chip">Interactive Canvas</span>
-                <h3 style="color: #F8FAFC; margin: 12px 0 8px 0;">🎨 Shape & Experiment</h3>
-                <p style="color: #CBD5E1; font-size: 0.93rem; line-height: 1.55; margin: 0;">
-                    Drop custom points, upload your own data, and watch visual patterns adapt live step-by-step.
-                </p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        if st.button("✨ Open Visual Playground →", type="primary", use_container_width=True, key="home_launch_studio"):
+    # Centered Launch Dock
+    _, b1, b2, b3, _ = st.columns([0.4, 1.1, 1.1, 1.1, 0.4], gap="medium")
+    with b1:
+        if st.button("✨ Enter Playground", type="primary", use_container_width=True, key="vibe_btn_play"):
             st.session_state["nav_selection"] = "🌲 Decision Tree"
             st.rerun()
-
-    with c2:
-        st.markdown(
-            """
-            <div class="glass-card" style="min-height: 165px; border-top: 3px solid #34D399;">
-                <span class="mint-chip">Live Comparison</span>
-                <h3 style="color: #F8FAFC; margin: 12px 0 8px 0;">⚔️ Battle Arena</h3>
-                <p style="color: #CBD5E1; font-size: 0.93rem; line-height: 1.55; margin: 0;">
-                    Pit competing strategies head-to-head on identical data splits and crown the strongest performer.
-                </p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        if st.button("⚔️ Enter Battle Arena →", use_container_width=True, key="home_launch_arena"):
+    with b2:
+        if st.button("⚔️ Battle Arena", use_container_width=True, key="vibe_btn_arena"):
             st.session_state["nav_selection"] = "⚔️ Model Battle Arena"
             st.rerun()
-
-    with c3:
-        st.markdown(
-            """
-            <div class="glass-card" style="min-height: 165px; border-top: 3px solid #A78BFA;">
-                <span class="purple-chip">Play & Learn</span>
-                <h3 style="color: #F8FAFC; margin: 12px 0 8px 0;">🏆 Challenge Mode</h3>
-                <p style="color: #CBD5E1; font-size: 0.93rem; line-height: 1.55; margin: 0;">
-                    Test your intuition with 10-question topic quests and get instant explanations whenever you miss one.
-                </p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        if st.button("🏆 Start Quiz Challenge →", use_container_width=True, key="home_launch_quiz"):
+    with b3:
+        if st.button("🏆 Challenge Mode", use_container_width=True, key="vibe_btn_quiz"):
             st.session_state["nav_selection"] = "🏆 Challenge Mode (Arcade)"
             st.rerun()

@@ -17,22 +17,32 @@ def run_knn_xray(
     query_y: float,
     k: int = 3,
     metric: str = "Euclidean",
+    custom_points: Any = None,
+    custom_labels: Any = None,
 ) -> Dict[str, Any]:
     """
     Computes step-by-step neighbor distances, rankings, and majority vote tally.
+    Supports either the default 8-sample toy dataset or user-provided custom points & labels.
     """
-    # Small, intuitive 8-sample training dataset
-    sample_points = np.array([
-        [1.0, 2.0],
-        [1.5, 1.8],
-        [2.0, 3.0],
-        [2.5, 2.5],
-        [5.0, 6.0],
-        [6.0, 5.0],
-        [6.5, 6.5],
-        [7.0, 6.0],
-    ])
-    sample_labels = np.array(["Class A", "Class A", "Class A", "Class A", "Class B", "Class B", "Class B", "Class B"])
+    if custom_points is not None and len(custom_points) >= 2:
+        sample_points = np.asarray(custom_points, dtype=float)
+        if custom_labels is not None and len(custom_labels) == len(sample_points):
+            sample_labels = np.asarray(custom_labels)
+        else:
+            sample_labels = np.array([f"Class {i % 2}" for i in range(len(sample_points))])
+    else:
+        # Small, intuitive 8-sample training dataset
+        sample_points = np.array([
+            [1.0, 2.0],
+            [1.5, 1.8],
+            [2.0, 3.0],
+            [2.5, 2.5],
+            [5.0, 6.0],
+            [6.0, 5.0],
+            [6.5, 6.5],
+            [7.0, 6.0],
+        ])
+        sample_labels = np.array(["Class A", "Class A", "Class A", "Class A", "Class B", "Class B", "Class B", "Class B"])
 
     q = np.array([query_x, query_y])
 
@@ -104,34 +114,53 @@ def calculate_impurity(labels: List[str], criterion: str = "gini") -> float:
         return float(1.0 - np.sum(probs**2))
 
 
-def run_decision_tree_xray(criterion: str = "gini") -> Dict[str, Any]:
+def run_decision_tree_xray(
+    criterion: str = "gini",
+    custom_df: Any = None,
+    target_col: Any = None,
+) -> Dict[str, Any]:
     """
     Examines parent node impurity, evaluates all candidate feature splits,
     calculates child impurities and Information Gain, and selects the optimal root split.
+    Accepts default 10-sample toy data or user custom DataFrame.
     """
-    # Small educational dataset: 10 samples, 2 features (Study Hours, Sleep Hours), Target: Exam Result
-    data = pd.DataFrame({
-        "Study_Hours": [1.5, 2.0, 3.0, 3.5, 4.0, 5.0, 6.0, 6.5, 7.5, 8.0],
-        "Sleep_Hours": [6.0, 7.5, 5.0, 8.0, 7.0, 6.5, 8.5, 7.0, 8.0, 6.0],
-        "Pass_Exam": ["Fail", "Fail", "Fail", "Pass", "Pass", "Pass", "Pass", "Pass", "Pass", "Pass"],
-    })
+    if custom_df is not None and isinstance(custom_df, pd.DataFrame) and len(custom_df) >= 3:
+        data = custom_df.copy()
+        if target_col and target_col in data.columns:
+            target_name = target_col
+        else:
+            target_name = data.columns[-1]
+        feature_cols = [c for c in data.columns if c != target_name and pd.api.types.is_numeric_dtype(data[c])]
+        if not feature_cols:
+            feature_cols = [data.columns[0]]
+    else:
+        # Small educational dataset: 10 samples, 2 features (Study Hours, Sleep Hours), Target: Exam Result
+        data = pd.DataFrame({
+            "Study_Hours": [1.5, 2.0, 3.0, 3.5, 4.0, 5.0, 6.0, 6.5, 7.5, 8.0],
+            "Sleep_Hours": [6.0, 7.5, 5.0, 8.0, 7.0, 6.5, 8.5, 7.0, 8.0, 6.0],
+            "Pass_Exam": ["Fail", "Fail", "Fail", "Pass", "Pass", "Pass", "Pass", "Pass", "Pass", "Pass"],
+        })
+        target_name = "Pass_Exam"
+        feature_cols = ["Study_Hours", "Sleep_Hours"]
 
-    parent_labels = data["Pass_Exam"].tolist()
+    parent_labels = [str(x) for x in data[target_name].tolist()]
     parent_impurity = calculate_impurity(parent_labels, criterion)
 
     candidate_splits = []
 
     # Evaluate candidate split thresholds for each numerical feature
-    for feature in ["Study_Hours", "Sleep_Hours"]:
-        values = sorted(data[feature].unique())
+    for feature in feature_cols:
+        values = sorted(data[feature].dropna().unique())
+        if len(values) < 2:
+            continue
         thresholds = [(values[i] + values[i + 1]) / 2.0 for i in range(len(values) - 1)]
 
         for thresh in thresholds:
             left_mask = data[feature] <= thresh
             right_mask = ~left_mask
 
-            left_labels = data.loc[left_mask, "Pass_Exam"].tolist()
-            right_labels = data.loc[right_mask, "Pass_Exam"].tolist()
+            left_labels = [str(x) for x in data.loc[left_mask, target_name].tolist()]
+            right_labels = [str(x) for x in data.loc[right_mask, target_name].tolist()]
 
             if len(left_labels) == 0 or len(right_labels) == 0:
                 continue
@@ -172,23 +201,35 @@ def run_decision_tree_xray(criterion: str = "gini") -> Dict[str, Any]:
 # -----------------------------------------------------------------------------
 # 3. K-Means X-Ray Stepwise Engine
 # -----------------------------------------------------------------------------
-def run_kmeans_xray(initial_k: int = 2) -> Dict[str, Any]:
+def run_kmeans_xray(
+    initial_k: int = 2,
+    custom_points: Any = None,
+    custom_centroids: Any = None,
+) -> Dict[str, Any]:
     """
     Exposes authentic step-by-step arithmetic for K-Means:
     Coordinates -> Distance Matrix -> Cluster Assignment -> New Centroid Mean.
+    Supports either the default 6 educational points or custom user points & centroids.
     """
-    # 6 points on 2D plane for clean arithmetic
-    points = np.array([
-        [1.0, 1.0],
-        [1.5, 2.0],
-        [2.0, 1.5],
-        [6.0, 5.0],
-        [7.0, 6.0],
-        [6.5, 7.0],
-    ])
-
-    # Initial centroids picked explicitly for deterministic educational clarity
-    init_centroids = np.array([[1.0, 1.0], [7.0, 6.0]]) if initial_k == 2 else np.array([[1.0, 1.0], [2.0, 1.5], [7.0, 6.0]])
+    if custom_points is not None and len(custom_points) >= initial_k:
+        points = np.asarray(custom_points, dtype=float)
+        if custom_centroids is not None and len(custom_centroids) == initial_k:
+            init_centroids = np.asarray(custom_centroids, dtype=float)
+        else:
+            # Pick first initial_k distinct points or quantile spread
+            init_centroids = points[:initial_k].copy()
+    else:
+        # 6 points on 2D plane for clean arithmetic
+        points = np.array([
+            [1.0, 1.0],
+            [1.5, 2.0],
+            [2.0, 1.5],
+            [6.0, 5.0],
+            [7.0, 6.0],
+            [6.5, 7.0],
+        ])
+        # Initial centroids picked explicitly for deterministic educational clarity
+        init_centroids = np.array([[1.0, 1.0], [7.0, 6.0]]) if initial_k == 2 else np.array([[1.0, 1.0], [2.0, 1.5], [7.0, 6.0]])
 
     # Distance computation for Step 1
     dist_matrix = np.linalg.norm(points[:, np.newaxis, :] - init_centroids[np.newaxis, :, :], axis=2)
@@ -239,14 +280,22 @@ def run_kmeans_xray(initial_k: int = 2) -> Dict[str, Any]:
 # -----------------------------------------------------------------------------
 # 4. Linear Regression OLS X-Ray Stepwise Engine
 # -----------------------------------------------------------------------------
-def run_linear_regression_xray() -> Dict[str, Any]:
+def run_linear_regression_xray(
+    custom_x: Any = None,
+    custom_y: Any = None,
+) -> Dict[str, Any]:
     """
     Exposes authentic Ordinary Least Squares (OLS) closed-form calculation:
     x̄, ȳ, SS_xx, SS_xy, slope m, intercept c, predictions ŷ, residuals e, and RSS.
+    Supports either the default 6 educational points or custom user (X, Y) series.
     """
-    # 6 clean educational points
-    x = np.array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
-    y = np.array([2.5, 3.8, 5.1, 7.2, 8.9, 10.4])
+    if custom_x is not None and custom_y is not None and len(custom_x) >= 2 and len(custom_x) == len(custom_y):
+        x = np.asarray(custom_x, dtype=float)
+        y = np.asarray(custom_y, dtype=float)
+    else:
+        # 6 clean educational points
+        x = np.array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+        y = np.array([2.5, 3.8, 5.1, 7.2, 8.9, 10.4])
 
     n = len(x)
     x_mean = float(np.mean(x))

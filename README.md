@@ -6,9 +6,9 @@
 
 ## 🌟 Key Features
 
-### 1. 🌌 Interactive 3D Cosmic Vibe & Live Point Sandboxes
-- **60-FPS 3D Interactive Stage:** Built-in HTML5 Canvas 3D particle showcase (`Cosmos`, `3D Wave`, `Helix`) with mouse parallax and click wave ripples.
-- **3D Animated Cyber Environment:** Smooth CSS 3D perspective horizon grid and floating aurora backdrop across every screen.
+### 1. 🌌 3D Holographic Vibe & Live Point Sandboxes
+- **3D Holographic Centerpiece:** Frameless spinning CSS 3D gyroscope (`preserve-3d` orbital rings + glowing energy core) floating directly over an animated 3D perspective cyber-grid horizon.
+- **3D Animated Cyber Environment:** Smooth CSS 3D perspective horizon grid, twinkling starfield, and floating aurora backdrop across every screen.
 - **Custom Point Sandboxes:** Drop $(X, Y)$ points, inject outliers, or upload any custom `.csv` file and watch lines, margins, and clusters update instantaneously.
 
 ### 2. 🌲 Animated Decision Tree Studio (Classification & Regression)
@@ -46,7 +46,10 @@
 ## 📁 Project Structure
 
 ```text
-├── app.py                         # Streamlit entrypoint & sidebar navigation router
+├── server.py                      # High-speed Flask REST API & SPA backend (Recommended!)
+├── templates/index.html           # 3D holographic single-page app interface
+├── static/                        # Cyber-grid CSS animations & Plotly.js client controller
+├── app.py                         # Legacy Streamlit entrypoint
 ├── requirements.txt               # Python dependencies
 ├── .streamlit/
 │   └── config.toml                # Dark theme & custom navigation config
@@ -98,19 +101,19 @@
    pip install -r requirements.txt
    ```
 
-3. **Launch the application:**
+3. **Launch the high-speed Flask application (Recommended):**
    ```bash
-   streamlit run app.py
+   python server.py
    ```
+   Open **`http://127.0.0.1:5000`** in your browser.
 
-4. Open **`http://localhost:8501`** in your browser.
+   *(Optional legacy Streamlit UI: `streamlit run app.py`)*
 
 ---
 
 ## 🧪 Running Unit Tests
 
-Verify all algorithmic engines, preprocessing pipelines, animated tree logic, and quiz bank integrity:
+Verify all algorithmic engines, preprocessing pipelines, animated tree logic, quiz bank integrity, and Flask API endpoints:
 ```bash
-python -m unittest discover tests
+python -m unittest discover tests -v
 ```
-*All 22 unit tests pass cleanly.*

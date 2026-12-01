@@ -28,44 +28,49 @@ def inject_custom_theme():
 
     @keyframes gridMove3D {
         0% { background-position: 0 0, 0 0; }
-        100% { background-position: 0 70px, 0 70px; }
+        100% { background-position: 0 72px, 0 72px; }
     }
 
     @keyframes auroraDrift3D {
-        0%   { transform: translate3d(-2%, -1%, 0) scale(1); opacity: 0.80; }
-        50%  { transform: translate3d(2%, 2%, 0) scale(1.07); opacity: 1.0; }
-        100% { transform: translate3d(-2%, -1%, 0) scale(1); opacity: 0.80; }
-    }
-
-    @keyframes starDrift {
-        0%   { transform: translateY(0px); }
-        50%  { transform: translateY(-18px); }
-        100% { transform: translateY(0px); }
+        0%   { transform: translate3d(-2%, -1%, 0) scale(1); opacity: 0.85; }
+        50%  { transform: translate3d(2%, 2%, 0) scale(1.08); opacity: 1.0; }
+        100% { transform: translate3d(-2%, -1%, 0) scale(1); opacity: 0.85; }
     }
 
     /* Base Deep Cosmic Canvas */
     .stApp {
-        background: radial-gradient(ellipse at top, #0B132B 0%, #050814 55%, #03050C 100%) !important;
+        background: radial-gradient(ellipse at 50% 0%, #0F1A3D 0%, #060B1E 52%, #02040B 100%) !important;
         color: #E2E8F0 !important;
         overflow-x: hidden;
+    }
+
+    /* Force Streamlit inner containers transparent so 3D animated scene shines through! */
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"],
+    [data-testid="stMainBlockContainer"],
+    [data-testid="stHeader"] {
+        background: transparent !important;
+        background-color: transparent !important;
+        position: relative;
+        z-index: 1;
     }
 
     /* Animated 3D Perspective Neon Horizon Grid */
     .stApp::before {
         content: "";
         position: fixed;
-        inset: -15% -30% -20% -30%;
+        inset: -10% -35% -25% -35%;
         z-index: 0;
         pointer-events: none;
         background-image:
-            linear-gradient(rgba(56, 189, 248, 0.28) 1.5px, transparent 1.5px),
-            linear-gradient(90deg, rgba(139, 92, 246, 0.22) 1.5px, transparent 1.5px);
-        background-size: 70px 70px;
-        transform: perspective(520px) rotateX(64deg) translateY(22%);
+            linear-gradient(rgba(56, 189, 248, 0.34) 1.5px, transparent 1.5px),
+            linear-gradient(90deg, rgba(167, 139, 250, 0.28) 1.5px, transparent 1.5px);
+        background-size: 72px 72px;
+        transform: perspective(480px) rotateX(66deg) translateY(24%);
         transform-origin: center center;
-        -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.45) 48%, transparent 86%);
-        mask-image: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.45) 48%, transparent 86%);
-        animation: gridMove3D 3.2s linear infinite;
+        -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.52) 48%, transparent 86%);
+        mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.52) 48%, transparent 86%);
+        animation: gridMove3D 2.8s linear infinite;
     }
 
     /* Animated 3D Floating Aurora Orbs & Subtle Depth Stars */
@@ -76,20 +81,20 @@ def inject_custom_theme():
         z-index: 0;
         pointer-events: none;
         background:
-            radial-gradient(circle at 14% 18%, rgba(56, 189, 248, 0.20) 0%, transparent 40%),
-            radial-gradient(circle at 86% 22%, rgba(139, 92, 246, 0.19) 0%, transparent 42%),
-            radial-gradient(circle at 50% 84%, rgba(16, 185, 129, 0.14) 0%, transparent 46%),
-            radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,0.35), transparent),
-            radial-gradient(1.5px 1.5px at 72% 16%, rgba(56,189,248,0.45), transparent),
-            radial-gradient(2px 2px at 42% 62%, rgba(167,139,250,0.35), transparent),
-            radial-gradient(1.5px 1.5px at 88% 58%, rgba(52,211,153,0.4), transparent);
-        animation: auroraDrift3D 10s ease-in-out infinite;
+            radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.24) 0%, transparent 42%),
+            radial-gradient(circle at 82% 22%, rgba(167, 139, 250, 0.22) 0%, transparent 44%),
+            radial-gradient(circle at 50% 85%, rgba(52, 211, 153, 0.16) 0%, transparent 48%),
+            radial-gradient(2px 2px at 14% 28%, rgba(255,255,255,0.50), transparent),
+            radial-gradient(2px 2px at 76% 18%, rgba(56,189,248,0.65), transparent),
+            radial-gradient(1.8px 1.8px at 38% 42%, rgba(167,139,250,0.50), transparent),
+            radial-gradient(2px 2px at 62% 34%, rgba(255,255,255,0.45), transparent),
+            radial-gradient(1.5px 1.5px at 88% 58%, rgba(52,211,153,0.55), transparent);
+        animation: auroraDrift3D 9s ease-in-out infinite;
     }
 
-    /* Keep all interactive app content above the 3D background */
-    .main, .main .block-container, header[data-testid="stHeader"] {
-        position: relative;
-        z-index: 1;
+    /* Keep sidebar clean & clickable on top */
+    section[data-testid="stSidebar"] {
+        z-index: 5 !important;
     }
 
     iframe {

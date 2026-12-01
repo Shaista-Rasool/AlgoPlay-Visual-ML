@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="zinc">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>AlgoPlay · Interactive Machine Learning Visualizers</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <!-- Local offline-ready Plotly bundle served directly by Flask -->
+  <script src="/vendor/plotly.min.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+  <script>
+    // FOUC prevention & early theme restoration
+    try {
+      const savedTheme = localStorage.getItem("algoplay-theme") || "zinc";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    } catch(e) {}
+  </script>
+</head>
+<body>
+  <!-- Ambient / Animated Theme Backdrop -->
+  <div class="vdsa-canvas-backdrop" id="canvas-backdrop" aria-hidden="true">
+    <div class="animated-mesh-layer"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Mobile Top Navigation Bar -->
+    <header class="mobile-bar">
+      <div class="brand-mini">
+        <span class="brand-dot"></span>
+        <span>AlgoPlay</span>
+      </div>
+      <div class="mobile-actions">
+        <select class="theme-select theme-select-mini" aria-label="Select Theme">
+          <option value="zinc">🌙 Obsidian Dark</option>
+          <option value="hybrid">☀️ Light &amp; Dark Mix</option>
+          <option value="animated">✨ Flowing Aurora</option>
+          <option value="cyber">⚡ Cyber Indigo</option>
+        </select>
+        <button id="menu-toggle" class="btn-ghost" type="button" aria-expanded="false" aria-controls="sidebar-nav">
+          ☰ Menu
+        </button>
+      </div>
+    </header>
+
+    <!-- Persistent Left Sidebar Navigation -->
+    <aside id="sidebar-nav" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-orb" aria-hidden="true"></div>
+        <div>
+          <div class="brand-name">AlgoPlay</div>
+          <div class="brand-tag">Interactive ML Visualizer</div>
+        </div>
+      </div>
+
+      <!-- Theme Switcher in Sidebar -->
+      <div class="sidebar-theme-wrap">
+        <label for="theme-selector-side" class="sidebar-theme-label">🎨 Interface Theme</label>
+        <select id="theme-selector-side" class="theme-select" aria-label="Select Theme">
+          <option value="zinc">🌙 Obsidian Dark</option>
+          <option value="hybrid">☀️ Light &amp; Dark Mix</option>
+          <option value="animated">✨ Flowing Aurora (Animated)</option>
+          <option value="cyber">⚡ Cyber Indigo</option>
+        </select>
+      </div>
+
+      <nav class="nav-groups" aria-label="Visualizers">
+        <div class="nav-label">Dashboard</div>
+        <button class="nav-link" type="button" data-route="home" aria-current="page">
+          <span class="nav-icon">❖</span> AlgoPlay Dashboard
+        </button>
+
+        <div class="nav-label">Supervised Algorithms</div>
+        <button class="nav-link" type="button" data-route="logistic">
+          <span class="nav-icon">📊</span> Logistic Regression
+        </button>
+        <button class="nav-link" type="button" data-route="regression">
+          <span class="nav-icon">📈</span> Linear Regression
+        </button>
+        <button class="nav-link" type="button" data-route="decision-tree">
+          <span class="nav-icon">🌲</span> Decision Tree
+        </button>
+        <button class="nav-link" type="button" data-route="knn">
+          <span class="nav-icon">📍</span> k-Nearest Neighbors
+        </button>
+        <button class="nav-link" type="button" data-route="svm">
+          <span class="nav-icon">⚡</span> Support Vector Machine
+        </button>
+        <button class="nav-link" type="button" data-route="naive-bayes">
+          <span class="nav-icon">🎲</span> Naive Bayes
+        </button>
+
+        <div class="nav-label">Unsupervised Algorithms</div>
+        <button class="nav-link" type="button" data-route="kmeans">
+          <span class="nav-icon">🎯</span> k-Means Clustering
+        </button>
+        <button class="nav-link" type="button" data-route="dbscan">
+          <span class="nav-icon">🔍</span> DBSCAN Density
+        </button>
+
+        <div class="nav-label">Arena &amp; Quiz</div>
+        <button class="nav-link" type="button" data-route="battle-arena">
+          <span class="nav-icon">⚔️</span> Challenge Arena
+        </button>
+        <button class="nav-link" type="button" data-route="challenge">
+          <span class="nav-icon">🏆</span> Quiz Mode
+        </button>
+        <button class="nav-link" type="button" data-route="xray">
+          <span class="nav-icon">🔬</span> Algorithm X-Ray
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="speed-pill">⚡ Step-by-Step Guided Engine</span>
+      </div>
+    </aside>
+
+    <!-- Main Dynamic Workspace -->
+    <main class="main-stage" id="main-stage">
+      
+      <!-- ==================== 1. CLEAN & MINIMAL ALGOPLAY DASHBOARD ==================== -->
+      <section id="view-home" class="view-section active" aria-label="AlgoPlay Dashboard">
+        <div class="catalog-hero">
+          <div class="hero-top-row">
+            <div class="catalog-badge">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span>✦ ALGOPLAY WORKSPACE</span>
+            </div>
+          </div>
+
+          <h1 class="catalog-title">AlgoPlay Dashboard</h1>
+          <p class="catalog-description">
+            Choose a workspace tab below to explore supervised or unsupervised algorithms, benchmark models, or take a custom topic quiz.
+          </p>
+
+          <!-- Dashboard Primary Tabs -->
+          <div class="dashboard-tablist" role="tablist" aria-label="Dashboard Categories">
+            <button class="dash-tab-btn" type="button" role="tab" id="dash-tab-supervised" aria-selected="true" data-dash-tab="supervised">
+              📘 Supervised Algorithms
+            </button>
+            <button class="dash-tab-btn" type="button" role="tab" id="dash-tab-unsupervised" aria-selected="false" data-dash-tab="unsupervised">
+              🎯 Unsupervised Algorithms
+            </button>
+            <button class="dash-tab-btn" type="button" role="tab" id="dash-tab-arena" aria-selected="false" data-dash-tab="arena">
+              ⚔️ Challenge Arena
+            </button>
+            <button class="dash-tab-btn" type="button" role="tab" id="dash-tab-quiz" aria-selected="false" data-dash-tab="quiz">
+              🏆 Quiz Mode
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 1: SUPERVISED ALGORITHMS ONLY -->
+        <div role="tabpanel" id="dash-panel-supervised" aria-labelledby="dash-tab-supervised" tabindex="0">
+          <div class="tab-panel-intro">
+            <h2>Supervised Algorithms</h2>
+            <p>Select any labeled-data algorithm below to learn and visualize it step by step.</p>
+          </div>
+          <div class="catalog-grid">
+            <!-- Card 1: Logistic Regression -->
+            <article class="vdsa-card" data-category="supervised" data-jump="logistic">
+              <div class="vdsa-card-header">
+                <span class="category-tag tag-supervised">Supervised · Classification</span>
+                <span class="comp-badge">O(n · d)</span>
+              </div>
+              <h3 class="vdsa-card-title">Logistic Regression</h3>
+              <p class="vdsa-card-desc">
+                Predicts class probabilities (0% to 100%) using the S-shaped Sigmoid curve with adjustable confidence threshold.
+              </p>
+              <div class="vdsa-card-footer">
+                <button class="btn-open-visualizer" type="button" data-jump="logistic">Open Logistic Regression ➔</button>
+              </div>
+            </article>
+
+            <!-- Card 2: Linear Regression -->
+            <article class="vdsa-card" data-category="supervised" data-jump="regression">
+              <div class="vdsa-card-header">
+                <span class="category-tag tag-supervised">Supervised · Regression</span>
+                <span class="comp-badge">O(n · d)</span>
+              </div>
+              <h3 class="vdsa-card-title">Linear &amp; Polynomial Regression</h3>
+              <p class="vdsa-card-desc">
+                Fits continuous numeric trends by minimizing squared residual errors through Ordinary Least Squares.
+              </p>
+              <div class="vdsa-card-footer">
+                <button class="btn-open-visualizer" type="button" data-jump="regression">Open Linear Regression ➔</button>
+              </div>
+            </article>
+
+            <!-- Card 3: Decision Tree -->
+            <article class="vdsa-card" data-category="supervised" data-jump="decision-tree">
+              <div class="vdsa-card-header">
+                <span class="category-tag tag-supervised">Supervised · Tree</span>
+                <span class="comp-badge">O(n · d · log n)</span>
+              </div>
+              <h3 class="vdsa-card-title">Decision Tree</h3>
+              <p class="vdsa-card-desc">
+                Splits space step-by-step using Gini Impurity or Entropy, with Root Split competition and Overfitting Doctor.
+              </p>
+              <div class="vdsa-card-footer">
+                <button class="btn-open-visualizer" type="button" data-jump="decision-tree">Open Decision Tree ➔</button>
+              </div>
+            </article>
+
+            <!-- Card 4: KNN -->
+            <article class="vdsa-card" data-category="supervised" data-jump="knn">
+              <div class="vdsa-card-header">
+                <span class="category-tag tag-supervised">Supervised · Classification</span>
+                <span class="comp-badge">O(n · d)</span>
+              </div>
+              <h3 class="vdsa-card-title">k-Nearest Neighbors (KNN)</h3>
+              <p class="vdsa-card-desc">
+                Classifies any query point by distance-based voting among its K closest neighbors.
+              </p>
+              <div class="vdsa-card-footer">
+                <button class="btn-open-visualizer" type="button" data-jump="knn">Open KNN ➔</button>
+              </div>
+            </article>
+
+            <!-- Card 5: SVM -->
+            <article class="vdsa-card" data-category="supervised" data-jump="svm">
+              <div class="vdsa-card-header">
+                <span class="category-tag tag-supervised">Supervised · Classification</span>
+                <span class="comp-badge">O(n² · d)</span>
+              </div>
+              <h3 class="vdsa-card-title">Support Vector Machine (SVM)</h3>
+              <p class="vdsa-card-desc">
+                Maximizes safety margin separation with critical Support Vectors and linear, polynomial, or RBF kernels.
+              </p>
+              <div class="vdsa-card-footer">
+                <button class="btn-open-visualizer" type="button" data-jump="svm">Open SVM ➔</button>
+              </div>
+            </article>
+
+            <!-- Card 6: Naive Bayes -->
+            <article class="vdsa-card" data-category="supervised" data-jump="naive-bayes">
+              <div class="vdsa-card-header">
+                <span class="category-tag tag-supervised">Supervised · Probabilistic</span>
+                <span class="comp-badge">O(n · d)</span>
+              </div>
+              <h3 class="vdsa-card-title">Gaussian Naive Bayes</h3>
+              <p class="vdsa-card-desc">
+                Models class-conditional Gaussian distributions and computes Bayes posteriors rapidly.
+              </p>
+              <div class="vdsa-card-footer">
+                <button class="btn-open-visualizer" type="button" data-jump="naive-bayes">Open Naive Bayes ➔</button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 2: UNSUPERVISED ALGORITHMS ONLY -->
+        <div role="tabpanel" id="dash-panel-unsupervised" aria-labelledby="dash-tab-unsupervised" hidden>
+          <div class="tab-panel-intro">
+            <h2>Unsupervised Algorithms</h2>
+            <p>Operates strictly on <strong>unlabeled datasets</strong> — select any unsupervised algorithm below.</p>
+          </div>
+          <div class="unlabeled-policy-note">
+            <span>🛡️</span>
+            <span><strong>Unlabeled Data Policy Active:</strong> Only numeric feature coordinates are permitted in Unsupervised Clustering (labeled datasets are blocked).</span>
+          </div>
+          <div class="catalog-grid">
+            <!-- Card 7: k-Means Clustering -->
+            <article class="vdsa-card" data-category="unsupervised" data-jump="kmeans">
+              <div class="vdsa-card-header">
+                <span class="category-tag tag-unsupervised">Unsupervised · Partitioning</span>
+                <span class="comp-badge">O(k · n · i)</span>
+              </div>
+              <h3 class="vdsa-card-title">k-Means Clustering</h3>
+              <p class="vdsa-card-desc">
+                Iteratively assigns unlabeled points to nearest centroids and recalculates cluster means until convergence.
+              </p>
+              <div class="vdsa-card-footer">
+                <button class="btn-open-visualizer" type="button" data-jump="kmeans">Open k-Means ➔</button>
+              </div>
+            </article>
+
+            <!-- Card 8: DBSCAN -->
+            <article class="vdsa-card" data-category="unsupervised" data-jump="dbscan">
+              <div class="vdsa-card-header">
+                <span class="category-tag tag-unsupervised">Unsupervised · Density</span>
+                <span class="comp-badge">O(n log n)</span>
+              </div>
+              <h3 class="vdsa-card-title">DBSCAN Density Clustering</h3>
+              <p class="vdsa-card-desc">
+                Finds dense clusters of arbitrary shape on unlabeled points and flags sparse points as noise outliers.
+              </p>
+              <div class="vdsa-card-footer">
+                <button class="btn-open-visualizer" type="button" data-jump="dbscan">Open DBSCAN ➔</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. CLASSIFICATION STUDIO (LOGISTIC / KNN / SVM / NB) ==================== -->
+      <section id="view-classification" class="view-section" hidden>
+        <!-- Guided Stepper Wizard Header -->
+        <div class="wizard-stepper-header">
+          <div class="stage-breadcrumb">
+            <span>Visualizers</span>
+            <span class="sep">/</span>
+            <span>Supervised</span>
+            <span class="sep">/</span>
+            <strong id="clf-title">Logistic Regression</strong>
+          </div>
+          
+          <!-- Stepper Navigation Bar (1. Concept ➔ 2. Data ➔ 3. Visualizer) -->
+          <div class="wizard-stepper" role="tablist" aria-label="Guided Steps">
+            <button class="wizard-step-btn active" type="button" data-clf-step="1">
+              <span class="step-num">1</span>
+              <span>💡 Concept &amp; Voice</span>
+            </button>
+            <div class="step-line"></div>
+            <button class="wizard-step-btn" type="button" data-clf-step="2">
+              <span class="step-num">2</span>
+              <span>📊 Dataset Setup</span>
+            </button>
+            <div class="step-line"></div>
+            <button class="wizard-step-btn" type="button" data-clf-step="3">
+              <span class="step-num">3</span>
+              <span>🔬 Step-by-Step Visualizer</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STAGE 1: Concept & Voice Explanation -->
+        <div class="wizard-panel" id="clf-wizard-step-1">
+          <div class="concept-hero-card">
+            <div class="concept-header">
+              <div>
+                <span class="badge-pill-cyan">STEP 1 OF 3: CONCEPT INTUITION</span>
+                <h2 id="clf-concept-heading" style="margin: 0.4rem 0 0.2rem;">What is Logistic Regression?</h2>
+                <p id="clf-concept-subtitle" class="concept-lead-text">
+                  Predicts probability of a category between 0% and 100% using an S-shaped Sigmoid curve.
+                </p>
+              </div>
+
+              <!-- Voice Assistant Controls -->
+              <div class="voice-assistant-bar">
+                <button id="clf-voice-play-btn" class="btn-voice" type="button" title="Listen to spoken explanation">
+                  🔊 Listen Voice Explanation
+                </button>
+                <button id="clf-voice-pause-btn" class="btn-voice-ghost" type="button" hidden>⏸ Pause</button>
+                <button id="clf-voice-stop-btn" class="btn-voice-ghost" type="button" hidden>⏹ Stop</button>
+              </div>
+            </div>
+
+            <div class="concept-body-grid">
+              <div class="concept-explanation-box">
+                <h4>📖 Intuition in Plain English:</h4>
+                <div id="clf-concept-explanation">
+                  <p>Imagine you want to predict whether a student will <strong>Pass (Class 1)</strong> or <strong>Fail (Class 0)</strong> an exam based on how many hours they studied.</p>
+                  <p>A straight line could predict ridiculous numbers like <code>-40%</code> probability for 0 hours or <code>+180%</code> for 12 hours! That makes no mathematical sense.</p>
+                  <p>Instead, Logistic Regression uses the <strong>Sigmoid function</strong>:
+                    <code>&sigma;(z) = 1 / (1 + e<sup>&minus;z</sup>)</code>.
+                    This gracefully squashes any input into a true probability strictly between <strong>0.0 (0%)</strong> and <strong>1.0 (100%)</strong>.
+                  </p>
+                </div>
+
+                <div class="concept-key-points" id="clf-concept-points">
+                  <div class="key-point-item"><strong>Threshold (Cutoff):</strong> By default at 0.50. If probability &ge; 50%, it predicts Class 1.</div>
+                  <div class="key-point-item"><strong>Boundary:</strong> The line where probability is exactly 50% forms the decision boundary.</div>
+                  <div class="key-point-item"><strong>Regularization (C):</strong> Controls boundary flexibility to avoid overfitting noisy samples.</div>
+                </div>
+              </div>
+
+              <!-- Animated Interactive Micro-Visualizer -->
+              <div class="concept-micro-viz">
+                <div class="micro-viz-title">⚡ Interactive Sigmoid Activation Preview</div>
+                <div id="clf-micro-anim-box" class="micro-anim-canvas-wrap">
+                  <svg id="clf-sigmoid-svg" viewBox="0 0 400 220" class="micro-svg">
+                    <!-- Axes -->
+                    <line x1="40" y1="20" x2="40" y2="190" stroke="#3f3f46" stroke-width="2"/>
+                    <line x1="40" y1="190" x2="380" y2="190" stroke="#3f3f46" stroke-width="2"/>
+                    <!-- Labels -->
+                    <text x="10" y="30" fill="#a1a1aa" font-size="12">1.0 (100%)</text>
+                    <text x="10" y="110" fill="#38bdf8" font-size="12">0.5 (50%)</text>
+                    <text x="10" y="195" fill="#a1a1aa" font-size="12">0.0 (0%)</text>
+                    <!-- 0.5 Threshold Dashed Line -->
+                    <line x1="40" y1="105" x2="380" y2="105" stroke="#38bdf8" stroke-dasharray="4,4" stroke-width="1.5"/>
+                    <!-- Sigmoid Curve Path -->
+                    <path d="M 40,185 C 140,185 160,180 200,105 C 240,30 260,25 380,25" fill="none" stroke="#10b981" stroke-width="3.5" class="sigmoid-path-anim"/>
+                    <!-- Sample Points on S-Curve -->
+                    <circle cx="100" cy="182" r="5" fill="#38bdf8"/>
+                    <circle cx="150" cy="172" r="5" fill="#38bdf8"/>
+                    <circle cx="200" cy="105" r="7" fill="#facc15" stroke="#ffffff" stroke-width="2"/>
+                    <circle cx="250" cy="38" r="5" fill="#f43f5e"/>
+                    <circle cx="320" cy="27" r="5" fill="#f43f5e"/>
+                  </svg>
+                </div>
+                <div class="micro-viz-caption">Points with <code>z &lt; 0</code> have <code>P &lt; 0.5</code> (Class 0); points with <code>z &gt; 0</code> have <code>P &gt; 0.5</code> (Class 1).</div>
+              </div>
+            </div>
+
+            <!-- Wizard Step 1 Footer -->
+            <div class="wizard-nav-bar">
+              <span class="step-guide-note">Ready? Let's choose your training data next!</span>
+              <button class="btn-wizard-next" type="button" data-clf-next="2">
+                Next: Choose Your Dataset ➔
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE 2: Dataset Setup & Point Preview -->
+        <div class="wizard-panel" id="clf-wizard-step-2" hidden>
+          <div class="concept-hero-card">
+            <span class="badge-pill-cyan">STEP 2 OF 3: DATASET SETUP</span>
+            <h2 style="margin: 0.4rem 0 0.2rem;">Choose or Drop Your Data Points</h2>
+            <p class="concept-lead-text">
+              Inspect the raw data distribution before drawing any boundaries. Drop custom points, test benchmarks, or upload a CSV.
+            </p>
+
+            <div class="data-setup-grid">
+              <div class="data-source-card">
+                <label class="field">
+                  <span>Data Source Method</span>
+                  <select id="clf-source">
+                    <option value="preset">Preset Benchmark Dataset</option>
+                    <option value="sandbox">Interactive Click Sandbox (Drop Points)</option>
+                    <option value="csv">Upload Custom CSV</option>
+                  </select>
+                </label>
+
+                <div id="clf-csv-wrap" hidden>
+                  <label class="field">
+                    <span>Upload CSV File</span>
+                    <input id="clf-csv-file" type="file" accept=".csv">
+                  </label>
+                  <div id="clf-csv-status" class="status-note">Upload a CSV with numeric features + label column.</div>
+                </div>
+
+                <label class="field" id="clf-preset-wrap">
+                  <span>Select Benchmark Dataset</span>
+                  <select id="clf-dataset">
+                    <option value="Synthetic Moons">Synthetic Moons (Non-linear curved)</option>
+                    <option value="Synthetic Circles">Concentric Circles (Radial rings)</option>
+                    <option value="Iris">Iris Species (Botanical)</option>
+                    <option value="Breast Cancer">Breast Cancer (2 Features)</option>
+                  </select>
+                </label>
+
+                <div id="clf-sandbox-controls" hidden>
+                  <label class="field">
+                    <span>Click Brush Class</span>
+                    <select id="clf-brush-class">
+                      <option value="0">🔵 Class 0 (Blue)</option>
+                      <option value="1">🔴 Class 1 (Rose)</option>
+                    </select>
+                  </label>
+                  <div class="inline-actions">
+                    <button id="clf-reset-pts" class="btn-ghost" type="button">↺ Reset Points</button>
+                  </div>
+                  <div class="sandbox-manual-bar" id="clf-manual-bar">
+                    <div class="coord-inputs">
+                      <label><span>X₁</span><input type="number" id="clf-manual-x" step="0.2" value="1.0"></label>
+                      <label><span>X₂</span><input type="number" id="clf-manual-y" step="0.2" value="1.5"></label>
+                      <button type="button" id="clf-add-pt-btn" class="btn-primary-sm">➕ Add Point</button>
+                    </div>
+                    <div class="pts-counter" id="clf-pts-counter">📊 6 sandbox points</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="data-preview-card">
+                <div class="data-preview-title">📊 Dataset Preview &amp; Distribution</div>
+                <div class="data-preview-note">Notice how the classes are spread across space. Next, we will calculate the boundary!</div>
+                <div class="preview-mini-stats">
+                  <div class="p-stat"><span>Class 0</span><strong>Blue</strong></div>
+                  <div class="p-stat"><span>Class 1</span><strong>Rose</strong></div>
+                  <div class="p-stat"><span>Feature Dimensions</span><strong>2D (X₁, X₂)</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Wizard Step 2 Navigation -->
+            <div class="wizard-nav-bar">
+              <button class="btn-wizard-prev" type="button" data-clf-prev="1">
+                ◀ Previous: Concept
+              </button>
+              <button class="btn-wizard-next" type="button" data-clf-next="3">
+                Next: Build &amp; Inspect Decision Boundary ➔
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE 3: Full Step-by-Step Visualizer & Live Inspector -->
+        <div class="wizard-panel" id="clf-wizard-step-3" hidden>
+          <div class="wizard-nav-bar" style="margin-bottom: 1rem; padding: 0.6rem 0.85rem;">
+            <button class="btn-wizard-prev" type="button" data-clf-prev="2">
+              ◀ Back to Data Setup
+            </button>
+            <span class="step-guide-note">Step 3 of 3: Live Boundary &amp; Metrics Studio</span>
+            <button class="btn-wizard-prev" type="button" data-clf-prev="1">
+              💡 Re-read Concept
+            </button>
+          </div>
+
+          <!-- 3-Column Visualizer Stage -->
+          <div class="vdsa-stage-layout">
+            
+            <!-- Column 1: Controls -->
+            <div class="vdsa-controls-col">
+              <div class="panel-box">
+                <div class="panel-box-title">Model Hyperparameters</div>
+
+                <!-- Logistic Controls -->
+                <div id="ctrl-logistic" class="algo-ctrl">
+                  <label class="field">
+                    <span>Regularization C (<strong id="log-c-val">1.0</strong>)</span>
+                    <input id="log-c" type="range" min="0.1" max="10" step="0.2" value="1.0">
+                  </label>
+                  <label class="field">
+                    <span>Decision Threshold (<strong id="log-th-val">0.50</strong>)</span>
+                    <input id="log-th" type="range" min="0.1" max="0.9" step="0.05" value="0.50">
+                  </label>
+                </div>
+
+                <!-- KNN Controls -->
+                <div id="ctrl-knn" class="algo-ctrl" hidden>
+                  <label class="field">
+                    <span>Neighbors (K = <strong id="knn-k-val">3</strong>)</span>
+                    <input id="knn-k" type="range" min="1" max="15" value="3">
+                  </label>
+                  <label class="field">
+                    <span>Distance Metric</span>
+                    <select id="knn-metric">
+                      <option value="euclidean">Euclidean (L2 Norm)</option>
+                      <option value="manhattan">Manhattan (L1 Norm)</option>
+                    </select>
+                  </label>
+                  <div class="two-num">
+                    <label class="field"><span>Probe X</span><input id="knn-px" type="number" step="0.2" value="0.2"></label>
+                    <label class="field"><span>Probe Y</span><input id="knn-py" type="number" step="0.2" value="0.2"></label>
+                  </div>
+                  <button id="knn-sonar-pulse-btn" class="btn-action-primary" type="button">
+                    📡 Fire Radar Probe Wave
+                  </button>
+                </div>
+
+                <!-- SVM Controls -->
+                <div id="ctrl-svm" class="algo-ctrl" hidden>
+                  <label class="field">
+                    <span>Kernel Transformation</span>
+                    <select id="svm-kernel">
+                      <option value="rbf">RBF (Radial Basis Function)</option>
+                      <option value="linear">Linear (Hyperplane)</option>
+                      <option value="poly">Polynomial</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Regularization C (<strong id="svm-c-val">1.0</strong>)</span>
+                    <input id="svm-c" type="range" min="0.1" max="10" step="0.2" value="1.0">
+                  </label>
+                </div>
+
+                <!-- Naive Bayes Controls -->
+                <div id="ctrl-nb" class="algo-ctrl" hidden>
+                  <div class="status-note">Gaussian Naive Bayes assumes independent conditional normal distributions per feature.</div>
+                </div>
+              </div>
+
+              <div class="panel-box">
+                <div class="panel-box-title">Visual Legend</div>
+                <div class="legend-list">
+                  <div class="legend-item"><span class="legend-dot dot-blue"></span> Class 0 (Negative)</div>
+                  <div class="legend-item"><span class="legend-dot dot-rose"></span> Class 1 (Positive)</div>
+                  <div class="legend-item"><span class="legend-star star-amber">★</span> Active Query Probe</div>
+                  <div class="legend-item"><span class="legend-line line-boundary"></span> Decision Boundary</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Column 2: Main Canvas & Secondary Visualizer -->
+            <div class="vdsa-stage-col">
+              <div class="vdsa-step-narration">
+                <span class="narration-indicator"></span>
+                <span id="clf-subtitle">Decision boundary partition across the 2D feature plane.</span>
+              </div>
+
+              <div class="vdsa-chart-container">
+                <div id="clf-click-hint" class="chart-hint" hidden>💡 Sandbox Active: Click on the canvas to drop a point with your selected Class!</div>
+                <div id="plot-clf-main" class="plotly-box"></div>
+              </div>
+
+              <!-- Extra plot for 3D SVM kernel or Gaussian curves -->
+              <div class="vdsa-chart-container" id="clf-extra-card" hidden style="margin-top: 1rem;">
+                <div id="plot-clf-extra" class="plotly-box-sm"></div>
+              </div>
+            </div>
+
+            <!-- Column 3: Live State Inspector -->
+            <div class="vdsa-inspector-col">
+              <div class="panel-box">
+                <div class="panel-box-title">Live State Inspector</div>
+
+                <div class="inspector-status">
+                  <span class="status-indicator-dot dot-emerald"></span>
+                  <span>Model Boundary Converged</span>
+                </div>
+
+                <div class="inspector-section-label">PERFORMANCE METRICS</div>
+                <div class="badge-row" id="clf-metrics"></div>
+
+                <div class="inspector-section-label">DECISION DETAILS</div>
+                <div id="knn-probe-badge" class="status-note"></div>
+                <div id="svm-sv-badge" class="status-note"></div>
+
+                <div class="inspector-section-label">THEORETICAL INTUITION</div>
+                <div id="clf-kid-guide" class="inspector-guide-box"></div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Below the Fold Accordions -->
+          <div class="vdsa-accordions">
+            <details class="vdsa-accordion">
+              <summary>
+                <span>📖 How the Classifier Works Under the Hood</span>
+                <span class="acc-chevron">›</span>
+              </summary>
+              <div class="acc-content">
+                <p>Classification models map inputs <code>X</code> to probabilities <code>P(Y=1|X)</code>. When the predicted probability meets or exceeds the decision threshold (e.g. 0.50), the algorithm assigns Class 1; otherwise, Class 0.</p>
+              </div>
+            </details>
+
+            <details class="vdsa-accordion">
+              <summary>
+                <span>⚡ Complexity &amp; Trade-offs</span>
+                <span class="acc-chevron">›</span>
+              </summary>
+              <div class="acc-content">
+                <p><strong>Logistic Regression:</strong> Fast training <code>O(n · d)</code> and instantaneous inference <code>O(d)</code>. Outputs calibrated probabilities.</p>
+                <p><strong>KNN:</strong> Zero training time <code>O(1)</code>, but inference scales linearly <code>O(n · d)</code> per query probe.</p>
+                <p><strong>SVM:</strong> Maximizes the geometric margin. Highly effective in high dimensions where margin separation is clean.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. REGRESSION VISUALIZER ==================== -->
+      <section id="view-regression" class="view-section" hidden>
+        <!-- Guided Stepper Wizard Header -->
+        <div class="wizard-stepper-header">
+          <div class="stage-breadcrumb">
+            <span>Visualizers</span>
+            <span class="sep">/</span>
+            <span>Supervised</span>
+            <span class="sep">/</span>
+            <strong>Linear &amp; Polynomial Regression</strong>
+          </div>
+          <div class="wizard-stepper" role="tablist" aria-label="Regression Steps">
+            <button class="wizard-step-btn active" type="button" data-reg-step="1">
+              <span class="step-num">1</span>
+              <span>💡 Concept &amp; Voice</span>
+            </button>
+            <div class="step-line"></div>
+            <button class="wizard-step-btn" type="button" data-reg-step="2">
+              <span class="step-num">2</span>
+              <span>📊 Dataset Setup</span>
+            </button>
+            <div class="step-line"></div>
+            <button class="wizard-step-btn" type="button" data-reg-step="3">
+              <span class="step-num">3</span>
+              <span>🔬 Step-by-Step Visualizer</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STAGE 1: Concept & Voice Explanation -->
+        <div class="wizard-panel" id="reg-wizard-step-1">
+          <div class="concept-hero-card">
+            <div class="concept-header">
+              <div>
+                <span class="badge-pill-cyan">STEP 1 OF 3: CONCEPT INTUITION</span>
+                <h2 style="margin: 0.4rem 0 0.2rem;">What is Linear &amp; Polynomial Regression?</h2>
+                <p class="concept-lead-text">
+                  Finds the optimal line or curve that best fits continuous numeric relationships by minimizing squared residual errors.
+                </p>
+              </div>
+              <div class="voice-assistant-bar">
+                <button id="reg-voice-play-btn" class="btn-voice" type="button" title="Listen to spoken explanation">
+                  🔊 Listen Voice Explanation
+                </button>
+                <button id="reg-voice-pause-btn" class="btn-voice-ghost" type="button" hidden>⏸ Pause</button>
+                <button id="reg-voice-stop-btn" class="btn-voice-ghost" type="button" hidden>⏹ Stop</button>
+              </div>
+            </div>
+
+            <div class="concept-body-grid">
+              <div class="concept-explanation-box">
+                <h4>📖 Intuition in Plain English:</h4>
+                <p>Imagine plotting House Size against House Price. Generally, bigger houses cost more. But no two houses are identical, so points are scattered.</p>
+                <p><strong>Linear Regression</strong> draws a straight line <code>y = mx + b</code> through the cloud of points.</p>
+                <p><strong>Ordinary Least Squares (OLS)</strong> measures the vertical gap between every point and the line (the residual), squares each gap, and adds them up. It picks the slope and intercept where that total squared error is smallest!</p>
+              </div>
+              <div class="concept-micro-viz">
+                <div class="micro-viz-title">⚡ Minimizing Residual Squares</div>
+                <div class="micro-anim-canvas-wrap">
+                  <svg viewBox="0 0 400 200" class="micro-svg">
+                    <line x1="40" y1="180" x2="380" y2="180" stroke="#3f3f46" stroke-width="2"/>
+                    <line x1="40" y1="20" x2="40" y2="180" stroke="#3f3f46" stroke-width="2"/>
+                    <!-- Regression line -->
+                    <line x1="60" y1="160" x2="360" y2="40" stroke="#38bdf8" stroke-width="3"/>
+                    <!-- Points & residual drop lines -->
+                    <circle cx="120" cy="110" r="5" fill="#10b981"/>
+                    <line x1="120" y1="110" x2="120" y2="136" stroke="#facc15" stroke-width="1.5" stroke-dasharray="3,3"/>
+                    <circle cx="220" cy="120" r="5" fill="#10b981"/>
+                    <line x1="220" y1="120" x2="220" y2="96" stroke="#facc15" stroke-width="1.5" stroke-dasharray="3,3"/>
+                    <circle cx="300" cy="50" r="5" fill="#10b981"/>
+                    <line x1="300" y1="50" x2="300" y2="64" stroke="#facc15" stroke-width="1.5" stroke-dasharray="3,3"/>
+                  </svg>
+                </div>
+                <div class="micro-viz-caption">Yellow dashed lines represent residuals: <code>y &minus; &ycirc;</code>. OLS minimizes their squared sum!</div>
+              </div>
+            </div>
+
+            <div class="wizard-nav-bar">
+              <span class="step-guide-note">Ready? Let's choose your points next!</span>
+              <button class="btn-wizard-next" type="button" data-reg-next="2">
+                Next: Choose or Drop Points ➔
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE 2: Dataset Setup -->
+        <div class="wizard-panel" id="reg-wizard-step-2" hidden>
+          <div class="concept-hero-card">
+            <span class="badge-pill-cyan">STEP 2 OF 3: DATASET SETUP</span>
+            <h2 style="margin: 0.4rem 0 0.2rem;">Configure Regression Data</h2>
+            <p class="concept-lead-text">
+              Choose an educational curve, drop custom points, or upload a CSV.
+            </p>
+
+            <div class="data-setup-grid">
+              <div class="data-source-card">
+                <label class="field">
+                  <span>Data Source</span>
+                  <select id="reg-source">
+                    <option value="sandbox">Interactive Click Sandbox</option>
+                    <option value="preset">Preset Benchmark Dataset</option>
+                    <option value="csv">Upload Custom CSV</option>
+                  </select>
+                </label>
+
+                <div id="reg-csv-wrap" hidden>
+                  <label class="field">
+                    <span>Upload CSV File</span>
+                    <input id="reg-csv-file" type="file" accept=".csv">
+                  </label>
+                  <div id="reg-csv-status" class="status-note">Upload a CSV with 2+ numeric columns.</div>
+                </div>
+
+                <label class="field" id="reg-preset-wrap" hidden>
+                  <span>Preset Curve</span>
+                  <select id="reg-preset">
+                    <option value="Synthetic Linear">Synthetic Linear</option>
+                    <option value="Curved (Non-Linear)">Curved (Non-Linear)</option>
+                  </select>
+                </label>
+
+                <div class="inline-actions" id="reg-sandbox-actions">
+                  <button id="reg-add-outlier" class="btn-warn" type="button">💥 Add Outlier</button>
+                  <button id="reg-reset" class="btn-ghost" type="button">↺ Reset Points</button>
+                </div>
+
+                <div class="sandbox-manual-bar" id="reg-manual-bar">
+                  <div class="coord-inputs">
+                    <label><span>X</span><input type="number" id="reg-manual-x" step="0.5" value="3.0"></label>
+                    <label><span>Y</span><input type="number" id="reg-manual-y" step="0.5" value="6.0"></label>
+                    <button type="button" id="reg-add-pt-btn" class="btn-primary-sm">➕ Add</button>
+                  </div>
+                  <div class="pts-counter" id="reg-pts-counter">📊 5 sandbox points</div>
+                </div>
+              </div>
+
+              <div class="data-preview-card">
+                <div class="data-preview-title">📈 Model Family Selection</div>
+                <label class="field">
+                  <span>Model Type</span>
+                  <select id="reg-model-type">
+                    <option value="Linear Regression">Linear Regression (Straight Line)</option>
+                    <option value="Polynomial Regression">Polynomial Regression (Curved)</option>
+                  </select>
+                </label>
+
+                <label class="field" id="reg-degree-wrap" hidden>
+                  <span>Polynomial Degree: <strong id="reg-degree-val">2</strong></span>
+                  <input id="reg-degree" type="range" min="2" max="5" value="2">
+                </label>
+              </div>
+            </div>
+
+            <div class="wizard-nav-bar">
+              <button class="btn-wizard-prev" type="button" data-reg-prev="1">◀ Previous: Concept</button>
+              <button class="btn-wizard-next" type="button" data-reg-next="3">Next: Fit &amp; Animate Regression ➔</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE 3: Full 3-Column Studio -->
+        <div class="wizard-panel" id="reg-wizard-step-3" hidden>
+          <div class="wizard-nav-bar" style="margin-bottom: 1rem; padding: 0.6rem 0.85rem;">
+            <button class="btn-wizard-prev" type="button" data-reg-prev="2">◀ Back to Data Setup</button>
+            <span class="step-guide-note">Step 3 of 3: Regression Geometry Studio</span>
+            <button class="btn-wizard-prev" type="button" data-reg-prev="1">💡 Re-read Concept</button>
+          </div>
+
+          <div class="vdsa-stage-layout">
+            <!-- Col 1: Controls -->
+            <div class="vdsa-controls-col">
+              <div class="panel-box">
+                <div class="panel-box-title">Optimization Controls</div>
+                <label class="field">
+                  <span>Weight Slope Parameter (<strong id="reg-slope-val">Auto</strong>)</span>
+                  <input id="reg-slope-slider" type="range" min="-4" max="6" step="0.1" value="2">
+                </label>
+                <button id="reg-animate-descent" class="btn-action-primary" type="button">
+                  🎬 Animate Gradient Descent
+                </button>
+              </div>
+
+              <div class="panel-box">
+                <div class="panel-box-title">Visual Legend</div>
+                <div class="legend-list">
+                  <div class="legend-item"><span class="legend-dot dot-blue"></span> Training Points</div>
+                  <div class="legend-item"><span class="legend-line line-cyan"></span> Fitted Line f(x)</div>
+                  <div class="legend-item"><span class="legend-box box-amber"></span> Squared Residual Error</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Col 2: Canvas -->
+            <div class="vdsa-stage-col">
+              <div class="vdsa-step-narration">
+                <span class="narration-indicator"></span>
+                <span>Ordinary Least Squares: Minimizing total squared vertical residuals across all samples.</span>
+              </div>
+              <div class="vdsa-chart-container">
+                <div class="chart-hint">💡 Click on canvas to drop points</div>
+                <div id="plot-reg-fit" class="plotly-box"></div>
+              </div>
+              <div class="vdsa-chart-container" style="margin-top: 1rem;">
+                <div class="chart-hint">Cost Surface Parabola: Mean Squared Error vs Slope</div>
+                <div id="plot-reg-valley" class="plotly-box-sm"></div>
+              </div>
+            </div>
+
+            <!-- Col 3: Inspector -->
+            <div class="vdsa-inspector-col">
+              <div class="panel-box">
+                <div class="panel-box-title">Live State Inspector</div>
+                <div class="inspector-status">
+                  <span class="status-indicator-dot dot-emerald"></span>
+                  <span>Optimal Parameters Settled</span>
+                </div>
+                <div class="inspector-section-label">ALGORITHM METRICS</div>
+                <div class="badge-row" id="reg-metrics"></div>
+                <div class="inspector-section-label">MODEL EQUATION</div>
+                <div class="equation-box" id="reg-equation">y = 2.00x + 0.00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. DECISION TREE VISUALIZER ==================== -->
+      <section id="view-decision-tree" class="view-section" hidden>
+        <div class="vdsa-stage-header">
+          <div class="stage-breadcrumb">
+            <span>Visualizers</span>
+            <span class="sep">/</span>
+            <span>Supervised</span>
+            <span class="sep">/</span>
+            <strong>Decision Tree Step-by-Step Studio</strong>
+          </div>
+          <div class="complexity-badges">
+            <span class="vdsa-badge">Time: O(n · d · log n)</span>
+            <span class="vdsa-badge">Space: O(depth)</span>
+          </div>
+        </div>
+
+        <div class="vdsa-stage-layout">
+          <div class="vdsa-controls-col">
+            <div class="panel-box">
+              <div class="panel-box-title">Dataset &amp; Mode</div>
+              <label class="field">
+                <span>Task Mode</span>
+                <select id="dt-mode">
+                  <option value="Classification">Classification (Discrete)</option>
+                  <option value="Regression">Regression (Continuous)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Data Source</span>
+                <select id="dt-source">
+                  <option value="preset">Preset Dataset</option>
+                  <option value="sandbox">Interactive Click Sandbox</option>
+                  <option value="csv">Upload Custom CSV</option>
+                </select>
+              </label>
+              <label class="field" id="dt-preset-wrap">
+                <span>Dataset</span>
+                <select id="dt-dataset">
+                  <option value="Synthetic Moons">Synthetic Moons</option>
+                  <option value="Synthetic Circles">Concentric Circles</option>
+                  <option value="Iris">Iris Species</option>
+                  <option value="Breast Cancer">Breast Cancer</option>
+                </select>
+              </label>
+              <div id="dt-csv-wrap" hidden>
+                <label class="field">
+                  <span>Upload CSV File</span>
+                  <input id="dt-csv-file" type="file" accept=".csv">
+                </label>
+                <div id="dt-csv-status" class="status-note">Upload a CSV with numeric features + target.</div>
+              </div>
+              <div id="dt-sandbox-wrap" hidden>
+                <label class="field">
+                  <span>Brush Class</span>
+                  <select id="dt-brush">
+                    <option value="0">🔵 Class 0</option>
+                    <option value="1">🔴 Class 1</option>
+                  </select>
+                </label>
+                <button id="dt-reset-sandbox" class="btn-ghost" type="button">↺ Reset Points</button>
+                <div class="sandbox-manual-bar" id="dt-manual-bar">
+                  <div class="coord-inputs">
+                    <label><span>X₁</span><input type="number" id="dt-manual-x" step="0.5" value="2.0"></label>
+                    <label><span>X₂</span><input type="number" id="dt-manual-y" step="0.5" value="3.0"></label>
+                    <button type="button" id="dt-add-pt-btn" class="btn-primary-sm">➕ Add</button>
+                  </div>
+                  <div class="pts-counter" id="dt-pts-counter">📊 6 points</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-box">
+              <div class="panel-box-title">Tree Hyperparameters</div>
+              <label class="field">
+                <span>Split Criterion</span>
+                <select id="dt-criterion">
+                  <option value="gini">Gini Impurity</option>
+                  <option value="entropy">Entropy (Information Gain)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Max Depth: <strong id="dt-depth-val">3</strong></span>
+                <input id="dt-depth" type="range" min="1" max="10" value="3">
+              </label>
+              <label class="field">
+                <span>Min Samples Split: <strong id="dt-split-val">2</strong></span>
+                <input id="dt-min-split" type="range" min="2" max="25" value="2">
+              </label>
+              <label class="field">
+                <span>Min Samples Leaf: <strong id="dt-leaf-val">1</strong></span>
+                <input id="dt-min-leaf" type="range" min="1" max="20" value="1">
+              </label>
+              <label class="field">
+                <span>Cost Alpha: <strong id="dt-alpha-val">0.00</strong></span>
+                <input id="dt-alpha" type="range" min="0" max="0.05" step="0.005" value="0">
+              </label>
+            </div>
+          </div>
+
+          <div class="vdsa-stage-col">
+            <div class="subtabs" role="tablist" aria-label="Decision Tree Stages">
+              <button class="subtab-btn active" type="button" role="tab" id="dtab-btn-growth" aria-selected="true" data-dt-tab="growth">
+                🎬 1. Node-by-Node Builder
+              </button>
+              <button class="subtab-btn" type="button" role="tab" id="dtab-btn-root" aria-selected="false" data-dt-tab="root">
+                🌱 2. Root Split Competition
+              </button>
+              <button class="subtab-btn" type="button" role="tab" id="dtab-btn-doctor" aria-selected="false" data-dt-tab="doctor">
+                🩺 3. Overfitting / Underfitting Doctor
+              </button>
+            </div>
+
+            <div role="tabpanel" id="dtab-growth" aria-labelledby="dtab-btn-growth">
+              <div class="vdsa-scrubber-bar">
+                <button id="dt-prev-step" class="btn-ghost-sm" type="button">⬅️ Prev Step</button>
+                <button id="dt-play-step" class="btn-primary-sm" type="button">▶ Auto-Play</button>
+                <button id="dt-next-step" class="btn-ghost-sm" type="button">Next Step ➡️</button>
+                <span id="dt-step-counter" class="step-badge">Step 0 / 0</span>
+              </div>
+              <div id="dt-step-narration" class="vdsa-step-narration" style="margin-top: 0.75rem;">
+                <span class="narration-indicator"></span>
+                <span>Building decision tree partitions...</span>
+              </div>
+              <div class="vdsa-chart-container" style="margin-top: 0.75rem;">
+                <div id="plot-dt-step" class="plotly-box"></div>
+              </div>
+              <div id="dt-step-cards" class="step-card-strip"></div>
+            </div>
+
+            <div role="tabpanel" id="dtab-root" aria-labelledby="dtab-btn-root" hidden>
+              <div id="dt-root-summary" class="vdsa-step-narration"></div>
+              <div class="vdsa-chart-container" style="margin-top: 0.75rem;">
+                <div id="plot-dt-root" class="plotly-box"></div>
+              </div>
+              <div class="table-wrap" id="dt-root-table" style="margin-top: 1rem;"></div>
+            </div>
+
+            <div role="tabpanel" id="dtab-doctor" aria-labelledby="dtab-btn-doctor" hidden>
+              <div id="dt-doctor-card" class="doctor-card"></div>
+              <div class="vdsa-chart-container" style="margin-top: 1rem;">
+                <div id="plot-dt-diag" class="plotly-box-sm"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vdsa-inspector-col">
+            <div class="panel-box">
+              <div class="panel-box-title">Live State Inspector</div>
+              <div class="inspector-status">
+                <span class="status-indicator-dot dot-emerald"></span>
+                <span>Tree Synchronized</span>
+              </div>
+              <div class="inspector-section-label">TREE METRICS</div>
+              <div class="badge-row" id="dt-metrics"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. CLUSTERING VISUALIZER (K-MEANS / DBSCAN) ==================== -->
+      <section id="view-clustering" class="view-section" hidden>
+        <div class="vdsa-stage-header">
+          <div class="stage-breadcrumb">
+            <span>Visualizers</span>
+            <span class="sep">/</span>
+            <span>Unsupervised</span>
+            <span class="sep">/</span>
+            <strong id="cl-title">Clustering Studio</strong>
+          </div>
+          <div class="complexity-badges">
+            <span class="vdsa-badge">🛡️ Unlabeled Data Only</span>
+          </div>
+        </div>
+
+        <div id="cl-error-banner" class="alert-error-banner" hidden></div>
+
+        <div class="vdsa-stage-layout">
+          <div class="vdsa-controls-col">
+            <div class="panel-box">
+              <div class="panel-box-title">Unlabeled Dataset Configuration</div>
+              <label class="field">
+                <span>Data Source</span>
+                <select id="cl-source">
+                  <option value="preset">Preset Unlabeled Shape</option>
+                  <option value="sandbox">Interactive Click Sandbox</option>
+                  <option value="csv">Upload Unlabeled CSV</option>
+                </select>
+              </label>
+              <div id="cl-csv-wrap" hidden>
+                <label class="field">
+                  <span>Upload Unlabeled CSV</span>
+                  <input id="cl-csv-file" type="file" accept=".csv">
+                </label>
+                <div id="cl-csv-status" class="status-note">Upload numeric feature columns only — labeled/target columns are rejected.</div>
+              </div>
+              <label class="field" id="cl-preset-wrap">
+                <span>Unlabeled Dataset Shape</span>
+                <select id="cl-dataset">
+                  <option value="Synthetic Blobs">Synthetic Blobs (Unlabeled)</option>
+                  <option value="Synthetic Anisotropic Blobs">Stretched Anisotropic (Unlabeled)</option>
+                  <option value="Synthetic Interleaved Moons">Interleaved Moons (Unlabeled)</option>
+                  <option value="Synthetic Varied Density">Varied Density (Unlabeled)</option>
+                </select>
+              </label>
+              <div id="cl-sandbox-wrap" hidden>
+                <div class="inline-actions">
+                  <button id="cl-reset-pts" class="btn-ghost" type="button">↺ Reset Points</button>
+                </div>
+                <div class="sandbox-manual-bar" id="cl-manual-bar">
+                  <div class="coord-inputs">
+                    <label><span>X₁</span><input type="number" id="cl-manual-x" step="0.5" value="3.0"></label>
+                    <label><span>X₂</span><input type="number" id="cl-manual-y" step="0.5" value="3.0"></label>
+                    <button type="button" id="cl-add-pt-btn" class="btn-primary-sm">➕ Add</button>
+                  </div>
+                  <div class="pts-counter" id="cl-pts-counter">📊 6 cluster points</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-box">
+              <div class="panel-box-title">Algorithm Hyperparameters</div>
+              <div id="ctrl-kmeans">
+                <label class="field">
+                  <span>Number of Clusters (K = <strong id="km-k-val">3</strong>)</span>
+                  <input id="km-k" type="range" min="2" max="6" value="3">
+                </label>
+                <div class="vdsa-scrubber-bar" style="margin-top: 0.5rem;">
+                  <button id="km-prev" class="btn-ghost-sm" type="button">⬅️ Prev</button>
+                  <button id="km-play" class="btn-primary-sm" type="button">▶ Play</button>
+                  <button id="km-next" class="btn-ghost-sm" type="button">Next ➡️</button>
+                </div>
+                <label class="field" style="margin-top: 0.75rem;">
+                  <span>Iteration Step: <strong id="km-step-val">0</strong></span>
+                  <input id="km-step-slider" type="range" min="0" max="5" value="0">
+                </label>
+              </div>
+
+              <div id="ctrl-dbscan" hidden>
+                <label class="field">
+                  <span>Neighborhood Radius ε (<strong id="db-eps-val">0.45</strong>)</span>
+                  <input id="db-eps" type="range" min="0.15" max="1.5" step="0.05" value="0.45">
+                </label>
+                <label class="field">
+                  <span>Min Samples per Core (<strong id="db-min-val">5</strong>)</span>
+                  <input id="db-min" type="range" min="2" max="15" value="5">
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="vdsa-stage-col">
+            <div class="vdsa-step-narration">
+              <span class="narration-indicator"></span>
+              <span id="cl-subtitle">Partitioning data points to closest centroid.</span>
+            </div>
+            <div class="vdsa-chart-container">
+              <div id="cl-click-hint" class="chart-hint" hidden>💡 Click on canvas to drop points</div>
+              <div id="plot-cl-main" class="plotly-box"></div>
+            </div>
+          </div>
+
+          <div class="vdsa-inspector-col">
+            <div class="panel-box">
+              <div class="panel-box-title">Live State Inspector</div>
+              <div class="inspector-status">
+                <span class="status-indicator-dot dot-emerald"></span>
+                <span>Convergence Monitoring</span>
+              </div>
+              <div class="inspector-section-label">CLUSTERING METRICS</div>
+              <div class="badge-row" id="cl-metrics"></div>
+              <div class="inspector-section-label">MATHEMATICAL PRINCIPLE</div>
+              <div id="cl-kid-guide" class="inspector-guide-box"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. CHALLENGE ARENA (MODEL COMPARISON) ==================== -->
+      <section id="view-battle-arena" class="view-section" hidden>
+        <div class="vdsa-stage-header">
+          <div class="stage-breadcrumb">
+            <button class="btn-ghost-sm" type="button" data-route="home">◀ Dashboard</button>
+            <span class="sep">/</span>
+            <strong>Challenge Arena — Custom Model Comparison</strong>
+          </div>
+          <span id="arena-auth-badge" class="vdsa-badge">🛡️ Ready for Authentication</span>
+        </div>
+
+        <!-- Configuration Card: How many models, Which models, and Dataset Authenticity -->
+        <div class="concept-hero-card" style="margin-top: 0.75rem;">
+          <div class="concept-header" style="margin-bottom: 1rem; padding-bottom: 0.85rem;">
+            <div>
+              <span class="badge-pill-cyan">STEP 1: CONFIGURE MODEL COMPARISON</span>
+              <h2 style="margin: 0.3rem 0 0.2rem;">How many models &amp; which algorithms do you want to compare?</h2>
+              <p class="concept-lead-text">First choose how many models to compare, select the algorithms below, and authenticate a valid dataset.</p>
+            </div>
+            <button id="arena-run-btn" class="btn-wizard-next" type="button">
+              🚀 Authenticate &amp; Compare Models
+            </button>
+          </div>
+
+          <div class="arena-setup-grid">
+            <label class="field">
+              <span>1. How many models to compare?</span>
+              <select id="arena-num-models"></select>
+            </label>
+
+            <label class="field">
+              <span>2. Task Track</span>
+              <select id="arena-task">
+                <option value="Classification">Classification Track</option>
+                <option value="Regression">Regression Track</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>3. Dataset Source</span>
+              <select id="arena-source">
+                <option value="preset">Authentic Preset Benchmark</option>
+                <option value="csv">Upload Custom CSV to Authenticate</option>
+              </select>
+            </label>
+
+            <label class="field" id="arena-preset-wrap">
+              <span>Benchmark Dataset</span>
+              <select id="arena-dataset">
+                <option value="Synthetic Moons">Synthetic Moons</option>
+                <option value="Iris">Iris Species</option>
+                <option value="Breast Cancer">Breast Cancer</option>
+                <option value="Wine">Wine Cultivars</option>
+              </select>
+            </label>
+
+            <div id="arena-csv-wrap" hidden>
+              <label class="field">
+                <span>Upload Dataset (.csv)</span>
+                <input id="arena-csv-file" type="file" accept=".csv">
+              </label>
+              <div id="arena-csv-status" class="status-note">CSV will be authenticated (min 12 rows, valid target, non-constant features).</div>
+            </div>
+
+            <label class="field" id="arena-noise-wrap">
+              <span>Difficulty Noise (<strong id="arena-noise-val">0.20</strong>)</span>
+              <input id="arena-noise" type="range" min="0.05" max="0.45" step="0.05" value="0.20">
+            </label>
+          </div>
+
+          <div style="margin-top: 0.85rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
+              <span style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);">4. Select which models to compare:</span>
+              <span id="arena-selected-count" class="comp-badge">Selected 0 / 0</span>
+            </div>
+            <div id="arena-model-picker" class="model-checkbox-grid"></div>
+          </div>
+
+          <div id="arena-error-banner" class="alert-error-banner" style="margin-top: 0.85rem;" hidden></div>
+        </div>
+
+        <div id="arena-champion" class="champion-banner" style="margin-top: 1rem;" hidden></div>
+        <div id="arena-plot-wrap" class="vdsa-chart-container" style="margin-top: 1rem;" hidden>
+          <div id="plot-arena" class="plotly-box"></div>
+        </div>
+        <div class="table-wrap panel-container" id="arena-table" style="margin-top: 1rem;" hidden></div>
+      </section>
+
+      <!-- ==================== 7. QUIZ MODE (MULTI-SELECT + 3D DECORATION) ==================== -->
+      <section id="view-challenge" class="view-section quiz-3d-shell" hidden>
+        <!-- Decorative 3D Geometric Background Animation -->
+        <div class="quiz-3d-backdrop" aria-hidden="true">
+          <div class="quiz-3d-grid"></div>
+          <div class="quiz-3d-cube cube-1">
+            <div class="cube-face front"></div>
+            <div class="cube-face back"></div>
+            <div class="cube-face right"></div>
+            <div class="cube-face left"></div>
+            <div class="cube-face top"></div>
+            <div class="cube-face bottom"></div>
+          </div>
+          <div class="quiz-3d-cube cube-2">
+            <div class="cube-face front"></div>
+            <div class="cube-face back"></div>
+            <div class="cube-face right"></div>
+            <div class="cube-face left"></div>
+            <div class="cube-face top"></div>
+            <div class="cube-face bottom"></div>
+          </div>
+          <div class="quiz-3d-cube cube-3">
+            <div class="cube-face front"></div>
+            <div class="cube-face back"></div>
+            <div class="cube-face right"></div>
+            <div class="cube-face left"></div>
+            <div class="cube-face top"></div>
+            <div class="cube-face bottom"></div>
+          </div>
+        </div>
+
+        <div class="quiz-foreground-layer">
+          <div class="vdsa-stage-header">
+            <div class="stage-breadcrumb">
+              <button class="btn-ghost-sm" type="button" data-route="home">◀ Dashboard</button>
+              <span class="sep">/</span>
+              <strong>Quiz Mode</strong>
+            </div>
+            <div class="badge-row" id="quiz-stats-row"></div>
+          </div>
+
+          <!-- Explicit Topic & Algorithm Multi-Selection Card -->
+          <div id="quiz-selector-card" class="concept-hero-card" style="margin-top: 0.75rem;">
+            <span class="badge-pill-cyan">STEP 1: TOPIC &amp; ALGORITHM SELECTION</span>
+            <h2 style="margin: 0.35rem 0 0.25rem;">From which topic or algorithms do you want to take the quiz?</h2>
+            <p class="concept-lead-text">Select one or multiple topics or algorithms below to build your customized quiz.</p>
+
+            <div class="quiz-multi-section">
+              <div class="quiz-multi-header">
+                <span>1. Select Topics (choose one or multiple):</span>
+                <div class="inline-actions" style="margin-top:0;">
+                  <button id="quiz-select-all-topics" class="btn-ghost-sm" type="button">Select All</button>
+                  <button id="quiz-clear-sel" class="btn-ghost-sm" type="button">Clear</button>
+                </div>
+              </div>
+              <div id="quiz-topic-checkboxes" class="model-checkbox-grid"></div>
+            </div>
+
+            <div class="quiz-multi-section" style="margin-top: 1rem;">
+              <div class="quiz-multi-header">
+                <span>2. Or pick specific Algorithms (one or multiple):</span>
+                <span id="quiz-match-count" class="comp-badge">0 selected</span>
+              </div>
+              <div id="quiz-algo-checkboxes" class="model-checkbox-grid"></div>
+            </div>
+
+            <div class="quiz-prompt-row" style="margin-top: 1.15rem;">
+              <label class="field" style="min-width: 190px; margin-bottom: 0;">
+                <span>Number of Questions</span>
+                <select id="quiz-limit">
+                  <option value="10" selected>10 Questions</option>
+                  <option value="15">15 Questions</option>
+                  <option value="20">20 Questions</option>
+                  <option value="0">All Matching Questions</option>
+                </select>
+              </label>
+              <button id="quiz-start-btn" class="btn-wizard-next" type="button">Start Selected Quiz ➔</button>
+            </div>
+
+            <div id="quiz-error-banner" class="alert-error-banner" style="margin-top: 0.85rem;" hidden></div>
+          </div>
+
+          <div id="quiz-stage" class="quiz-stage" hidden style="margin-top: 1rem;"></div>
+          <div id="quiz-history-box" class="table-wrap panel-container" style="margin-top: 1.5rem;"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 8. ALGORITHM X-RAY ==================== -->
+      <section id="view-xray" class="view-section" hidden>
+        <div class="vdsa-stage-header">
+          <div class="stage-breadcrumb">
+            <span>Visualizers</span>
+            <span class="sep">/</span>
+            <span>Under the Hood</span>
+            <span class="sep">/</span>
+            <strong>Algorithm X-Ray — Live Math Verification</strong>
+          </div>
+        </div>
+
+        <div class="subtabs" role="tablist" aria-label="X-Ray Engines" style="margin-top: 1rem;">
+          <button class="subtab-btn active" type="button" role="tab" aria-selected="true" data-xray="knn">📍 KNN Distances</button>
+          <button class="subtab-btn" type="button" role="tab" aria-selected="false" data-xray="decision_tree">🌲 Decision Tree Gini</button>
+          <button class="subtab-btn" type="button" role="tab" aria-selected="false" data-xray="kmeans">🎯 K-Means Shift</button>
+          <button class="subtab-btn" type="button" role="tab" aria-selected="false" data-xray="linear_regression">📈 OLS Least Squares</button>
+        </div>
+
+        <div id="xray-controls" class="arena-controls control-card inline-controls" style="margin-top: 1rem;"></div>
+        <div id="xray-output" class="panel-container" style="margin-top: 1rem;"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+</body>
+</html>

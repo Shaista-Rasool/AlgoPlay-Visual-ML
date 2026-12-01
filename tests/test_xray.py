@@ -63,6 +63,35 @@ class TestAlgorithmXRay(unittest.TestCase):
         self.assertEqual(len(res["new_centroids"]), 2)
         self.assertEqual(len(res["dist_table"]), 6)
 
+    def test_custom_data_xray_engines(self):
+        # 1. Custom Linear Regression
+        cx = [10.0, 20.0, 30.0, 40.0]
+        cy = [15.0, 25.0, 35.0, 45.0]
+        res_lr = run_linear_regression_xray(custom_x=cx, custom_y=cy)
+        self.assertAlmostEqual(res_lr["slope_m"], 1.0, places=4)
+        self.assertAlmostEqual(res_lr["intercept_c"], 5.0, places=4)
+
+        # 2. Custom KNN
+        cpts = [[0.0, 0.0], [0.5, 0.5], [10.0, 10.0], [10.5, 10.5]]
+        clbls = ["Group1", "Group1", "Group2", "Group2"]
+        res_knn = run_knn_xray(0.2, 0.2, k=2, custom_points=cpts, custom_labels=clbls)
+        self.assertEqual(res_knn["predicted_class"], "Group1")
+
+        # 3. Custom KMeans
+        res_km = run_kmeans_xray(initial_k=2, custom_points=cpts)
+        self.assertEqual(len(res_km["dist_table"]), 4)
+
+        # 4. Custom Decision Tree
+        import pandas as pd
+        df = pd.DataFrame({
+            "feature1": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+            "feature2": [10.0, 20.0, 30.0, 40.0, 50.0, 60.0],
+            "label": ["A", "A", "A", "B", "B", "B"]
+        })
+        res_dt = run_decision_tree_xray(criterion="gini", custom_df=df)
+        self.assertIn("best_split", res_dt)
+        self.assertIn(res_dt["best_split"]["Feature"], ["feature1", "feature2"])
+
 
 if __name__ == "__main__":
     unittest.main()

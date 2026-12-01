@@ -1194,3 +1194,71 @@ def get_topic_names() -> List[str]:
 def get_topic_quiz(topic_name: str) -> Dict[str, Any]:
     """Retrieves full quiz dictionary (10 questions + metadata) for a chosen topic."""
     return QUIZ_TOPICS[topic_name]
+
+
+def get_quiz_algorithms() -> List[Dict[str, Any]]:
+    """Returns available algorithm tags across the 60-question bank with counts."""
+    counts: Dict[str, int] = {}
+    for meta in QUIZ_TOPICS.values():
+        for q in meta.get("questions", []):
+            nav = q.get("practice_nav", "")
+            if nav:
+                counts[nav] = counts.get(nav, 0) + 1
+    ordered = [
+        "📈 Linear Regression",
+        "📊 Logistic Regression",
+        "🌲 Decision Tree",
+        "📍 k-Nearest Neighbors",
+        "⚡ Support Vector Machine",
+        "🎲 Naive Bayes",
+        "🎯 k-Means Clustering",
+        "🔍 DBSCAN",
+        "⚔️ Model Battle Arena",
+    ]
+    return [
+        {"name": name, "count": counts.get(name, 0)}
+        for name in ordered
+        if counts.get(name, 0) > 0
+    ]
+
+
+def get_quiz_questions_filtered(
+    topics: List[str] = None,
+    algorithms: List[str] = None,
+    limit: int = None,
+) -> List[Dict[str, Any]]:
+    """
+    Collects questions matching any selected topics and/or algorithms without duplicates.
+    """
+    selected_topics = set(topics or [])
+    selected_algos = set(algorithms or [])
+    collected: List[Dict[str, Any]] = []
+    seen_ids = set()
+
+    for topic_name, meta in QUIZ_TOPICS.items():
+        for q in meta.get("questions", []):
+            qid = q["id"]
+            if qid in seen_ids:
+                continue
+            matches_topic = topic_name in selected_topics
+            matches_algo = q.get("practice_nav") in selected_algos
+            if matches_topic or matches_algo:
+                seen_ids.add(qid)
+                item = dict(q)
+                item["source_topic"] = topic_name
+                collected.append(item)
+
+    if limit and limit > 0:
+        collected = collected[:limit]
+    return collected
+
+
+def find_question_by_id(qid: str) -> Dict[str, Any]:
+    """Looks up a question dict by its unique ID across all quiz topics."""
+    for topic_name, meta in QUIZ_TOPICS.items():
+        for q in meta.get("questions", []):
+            if q.get("id") == qid:
+                item = dict(q)
+                item["source_topic"] = topic_name
+                return item
+    raise KeyError(f"Unknown question ID: {qid}")

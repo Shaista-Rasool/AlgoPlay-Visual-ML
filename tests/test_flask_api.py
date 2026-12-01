@@ -2,12 +2,27 @@
 Integration tests for the high-speed Flask REST API and SPA routes.
 """
 
+import os
+import tempfile
 import unittest
 from urllib.parse import quote
+import utils.db as db_mod
 from server import app
 
 
 class TestFlaskAPI(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls._orig_db = db_mod.DB_FILE
+        cls._tmp_dir = tempfile.TemporaryDirectory()
+        db_mod.DB_FILE = os.path.join(cls._tmp_dir.name, "test_records.db")
+        db_mod.init_db()
+
+    @classmethod
+    def tearDownClass(cls):
+        db_mod.DB_FILE = cls._orig_db
+        cls._tmp_dir.cleanup()
+
     def setUp(self):
         app.testing = True
         self.client = app.test_client()

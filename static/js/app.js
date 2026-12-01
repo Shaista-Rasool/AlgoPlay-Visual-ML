@@ -1218,15 +1218,38 @@ function updateQuizSelectionBadge() {
   }
 }
 
+function renderQuizHistory(history, stats) {
+  renderChips("quiz-stats-row", [
+    ["Quizzes Completed", stats?.total_attempts ?? 0],
+    ["Average Score", `${Number(stats?.avg_score ?? 0).toFixed(1)}%`],
+    ["Best Score", `${Number(stats?.high_score ?? 0).toFixed(1)}%`],
+  ]);
+
+  const box = document.getElementById("quiz-history-box");
+  if (!box) return;
+  if (!history || !history.length) {
+    box.hidden = true;
+    box.innerHTML = "";
+    return;
+  }
+
+  box.hidden = false;
+  const formattedRows = history.map((h) => ({
+    Topic: h.topic,
+    Mode: h.difficulty,
+    Score: `${h.score} / ${h.total_questions}`,
+    Accuracy: `${h.percentage}%`,
+    Date: h.timestamp,
+  }));
+  box.innerHTML = `<div style="padding:0.75rem 0.9rem 0.25rem;font-weight:700;font-size:0.86rem;color:var(--text-secondary);">Recent Quiz History</div><div id="quiz-history-inner"></div>`;
+  renderDataTable("quiz-history-inner", formattedRows);
+}
+
 async function loadChallengeTopics() {
   const res = await fetch("/api/quiz/topics");
   const data = await res.json();
 
-  renderChips("quiz-stats-row", [
-    ["Quizzes Completed", data.stats.total_quizzes || 0],
-    ["Questions Answered", data.stats.total_questions || 0],
-    ["Lifetime Accuracy", `${(data.stats.avg_accuracy || 0).toFixed(1)}%`],
-  ]);
+  renderQuizHistory(data.history, data.stats);
 
   const selectorCard = document.getElementById("quiz-selector-card");
   const stage = document.getElementById("quiz-stage");
@@ -1271,7 +1294,6 @@ async function loadChallengeTopics() {
   }
 
   updateQuizSelectionBadge();
-  renderDataTable("quiz-history-box", data.history);
 }
 
 function renderLoadedQuizStage(data) {
@@ -1396,12 +1418,7 @@ async function submitQuizAnswers() {
 
   const data = await postJSON("/api/quiz/submit", payload);
 
-  renderChips("quiz-stats-row", [
-    ["Quizzes Completed", data.stats.total_quizzes || 0],
-    ["Questions Answered", data.stats.total_questions || 0],
-    ["Lifetime Accuracy", `${(data.stats.avg_accuracy || 0).toFixed(1)}%`],
-  ]);
-  renderDataTable("quiz-history-box", data.history);
+  renderQuizHistory(data.history, data.stats);
   if (data.accuracy >= 80) {
     launchConfetti(2800);
   }

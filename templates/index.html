@@ -118,40 +118,57 @@
     <!-- Main Dynamic Workspace -->
     <main class="main-stage" id="main-stage">
       
-      <!-- ==================== 1. CLEAN & MINIMAL ALGOPLAY DASHBOARD ==================== -->
+      <!-- ==================== 1. CLEAN & ANIMATED ALGOPLAY DASHBOARD ==================== -->
       <section id="view-home" class="view-section active" aria-label="AlgoPlay Dashboard">
-        <div class="catalog-hero">
-          <div class="hero-top-row">
-            <div class="catalog-badge">
-              <span class="pulse-dot" aria-hidden="true"></span>
-              <span>✦ ALGOPLAY WORKSPACE</span>
-            </div>
+        <div class="dashboard-hero-center">
+          <div class="catalog-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>✦ VISUAL MACHINE LEARNING WORKSPACE</span>
           </div>
 
-          <h1 class="catalog-title">AlgoPlay Dashboard</h1>
-          <p class="catalog-description">
-            Choose a workspace tab below to explore supervised or unsupervised algorithms, benchmark models, or take a custom topic quiz.
+          <h1 class="hero-animated-title">AlgoPlay</h1>
+          <p class="hero-animated-desc">
+            Interactive step-by-step Machine Learning visualizer &amp; evaluator — click a category below to explore supervised or unsupervised algorithms, benchmark models, or challenge yourself with multi-topic quizzes.
           </p>
 
-          <!-- Dashboard Primary Tabs -->
-          <div class="dashboard-tablist" role="tablist" aria-label="Dashboard Categories">
-            <button class="dash-tab-btn" type="button" role="tab" id="dash-tab-supervised" aria-selected="true" data-dash-tab="supervised">
-              📘 Supervised Algorithms
+          <!-- 4 Primary Dashboard Action Buttons -->
+          <div class="dashboard-4-buttons" role="tablist" aria-label="Dashboard Categories">
+            <button class="dash-card-btn" type="button" role="tab" id="dash-tab-supervised" aria-selected="false" aria-expanded="false" data-dash-tab="supervised">
+              <span class="dash-btn-icon">📘</span>
+              <span class="dash-btn-body">
+                <strong>Supervised Algorithms</strong>
+                <small>Click to view listed supervised models ▾</small>
+              </span>
             </button>
-            <button class="dash-tab-btn" type="button" role="tab" id="dash-tab-unsupervised" aria-selected="false" data-dash-tab="unsupervised">
-              🎯 Unsupervised Algorithms
+
+            <button class="dash-card-btn" type="button" role="tab" id="dash-tab-unsupervised" aria-selected="false" aria-expanded="false" data-dash-tab="unsupervised">
+              <span class="dash-btn-icon">🎯</span>
+              <span class="dash-btn-body">
+                <strong>Unsupervised Algorithms</strong>
+                <small>Click to view unlabeled clustering models ▾</small>
+              </span>
             </button>
-            <button class="dash-tab-btn" type="button" role="tab" id="dash-tab-arena" aria-selected="false" data-dash-tab="arena">
-              ⚔️ Challenge Arena
+
+            <button class="dash-card-btn" type="button" role="tab" id="dash-tab-arena" aria-selected="false" data-dash-tab="arena">
+              <span class="dash-btn-icon">⚔️</span>
+              <span class="dash-btn-body">
+                <strong>Challenge Arena</strong>
+                <small>Choose model count, algorithms &amp; compare ➔</small>
+              </span>
             </button>
-            <button class="dash-tab-btn" type="button" role="tab" id="dash-tab-quiz" aria-selected="false" data-dash-tab="quiz">
-              🏆 Quiz Mode
+
+            <button class="dash-card-btn" type="button" role="tab" id="dash-tab-quiz" aria-selected="false" data-dash-tab="quiz">
+              <span class="dash-btn-icon">🏆</span>
+              <span class="dash-btn-body">
+                <strong>Quiz Mode</strong>
+                <small>Pick one or multiple topics &amp; test yourself ➔</small>
+              </span>
             </button>
           </div>
         </div>
 
-        <!-- TAB PANEL 1: SUPERVISED ALGORITHMS ONLY -->
-        <div role="tabpanel" id="dash-panel-supervised" aria-labelledby="dash-tab-supervised" tabindex="0">
+        <!-- TAB PANEL 1: SUPERVISED ALGORITHMS ONLY (REVEALED ON CLICK) -->
+        <div role="tabpanel" id="dash-panel-supervised" class="dash-reveal-panel" aria-labelledby="dash-tab-supervised" tabindex="0" hidden>
           <div class="tab-panel-intro">
             <h2>Supervised Algorithms</h2>
             <p>Select any labeled-data algorithm below to learn and visualize it step by step.</p>
@@ -249,8 +266,8 @@
           </div>
         </div>
 
-        <!-- TAB PANEL 2: UNSUPERVISED ALGORITHMS ONLY -->
-        <div role="tabpanel" id="dash-panel-unsupervised" aria-labelledby="dash-tab-unsupervised" hidden>
+        <!-- TAB PANEL 2: UNSUPERVISED ALGORITHMS ONLY (REVEALED ON CLICK) -->
+        <div role="tabpanel" id="dash-panel-unsupervised" class="dash-reveal-panel" aria-labelledby="dash-tab-unsupervised" hidden>
           <div class="tab-panel-intro">
             <h2>Unsupervised Algorithms</h2>
             <p>Operates strictly on <strong>unlabeled datasets</strong> — select any unsupervised algorithm below.</p>

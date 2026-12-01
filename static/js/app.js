@@ -1998,9 +1998,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Dashboard Primary Category Tabs (Supervised / Unsupervised / Challenge Arena / Quiz Mode)
+  // Dashboard 4 Primary Action Buttons (Supervised / Unsupervised toggle panels; Arena / Quiz open views)
   const dashTabs = Array.from(document.querySelectorAll("[data-dash-tab]"));
-  function activateDashTab(tabBtn) {
+  function activateDashTab(tabBtn, toggleSame = true) {
     const target = tabBtn.dataset.dashTab;
     if (target === "arena") {
       navigateTo("battle-arena");
@@ -2010,31 +2010,32 @@ document.addEventListener("DOMContentLoaded", () => {
       navigateTo("challenge");
       return;
     }
+    const targetPanel = document.getElementById(`dash-panel-${target}`);
+    const alreadyOpen = targetPanel && !targetPanel.hidden;
+    const willOpen = toggleSame ? !alreadyOpen : true;
+
     dashTabs.forEach((b) => {
-      const selected = b === tabBtn;
-      b.setAttribute("aria-selected", String(selected));
-      b.setAttribute("tabindex", selected ? "0" : "-1");
+      const isThis = b === tabBtn && willOpen;
+      b.setAttribute("aria-selected", String(isThis));
+      if (b.hasAttribute("aria-expanded")) {
+        b.setAttribute("aria-expanded", String(isThis));
+      }
     });
     ["supervised", "unsupervised"].forEach((panelKey) => {
       const panel = document.getElementById(`dash-panel-${panelKey}`);
-      if (panel) panel.hidden = panelKey !== target;
+      if (panel) panel.hidden = !(panelKey === target && willOpen);
     });
-    tabBtn.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
   dashTabs.forEach((tabBtn, idx) => {
-    tabBtn.addEventListener("click", () => activateDashTab(tabBtn));
+    tabBtn.addEventListener("click", () => activateDashTab(tabBtn, true));
     tabBtn.addEventListener("keydown", (e) => {
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        const next = dashTabs[(idx + 1) % dashTabs.length];
-        next.focus();
-        activateDashTab(next);
+        dashTabs[(idx + 1) % dashTabs.length].focus();
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        const prev = dashTabs[(idx - 1 + dashTabs.length) % dashTabs.length];
-        prev.focus();
-        activateDashTab(prev);
+        dashTabs[(idx - 1 + dashTabs.length) % dashTabs.length].focus();
       }
     });
   });

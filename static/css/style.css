@@ -1866,53 +1866,145 @@ input[type="range"]:focus-visible {
   100% { transform: scale(2.2); opacity: 0; }
 }
 
-/* ==================== DASHBOARD CATEGORY TABS (ACCESSIBLE TABS) ==================== */
-.dashboard-tablist {
-  display: flex;
-  gap: 0.35rem;
-  overflow-x: auto;
+/* ==================== DASHBOARD HERO, ANIMATED TYPOGRAPHY & 4 BUTTONS ==================== */
+.dashboard-hero-center {
+  padding: 2rem 0 1.75rem;
   border-bottom: 1px solid var(--border-subtle);
-  margin-top: 1.25rem;
-  padding-bottom: 2px;
-  scroll-snap-type: inline proximity;
+  margin-bottom: 1.75rem;
 }
 
-.dash-tab-btn {
-  position: relative;
-  flex: none;
-  scroll-snap-align: start;
-  background: transparent;
-  border: 0;
-  border-radius: 6px 6px 0 0;
-  padding: 0.65rem 1.05rem;
-  font-size: 0.88rem;
-  font-weight: 600;
+.hero-animated-title {
+  margin: 0.75rem 0 0.6rem;
+  font-size: clamp(2.4rem, 4.5vw, 3.6rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  background: linear-gradient(
+    90deg,
+    var(--text-primary) 0%,
+    var(--accent-cyan) 35%,
+    var(--accent-emerald) 65%,
+    var(--text-primary) 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: titleGradientFlow 7s ease-in-out infinite, heroSlideIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes titleGradientFlow {
+  0%   { background-position: 0% center; }
+  50%  { background-position: 100% center; }
+  100% { background-position: 0% center; }
+}
+
+.hero-animated-desc {
+  margin: 0 0 1.75rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  max-width: 720px;
   color: var(--text-secondary);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  animation: heroSlideIn 0.7s 0.08s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.dash-tab-btn:hover {
-  color: var(--text-primary);
-  background: var(--bg-surface-subtle);
+@keyframes heroSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.dash-tab-btn:focus-visible {
-  outline: 2px solid var(--accent-cyan);
-  outline-offset: -2px;
+.dashboard-4-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.9rem;
 }
 
-.dash-tab-btn[aria-selected="true"] {
-  color: var(--accent-cyan);
+.dash-card-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: left;
   background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
 }
 
-.dash-tab-btn[aria-selected="true"]::after {
+.dash-card-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-focus);
+  background: var(--bg-surface-elevated);
+}
+
+.dash-card-btn:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+.dash-card-btn[aria-selected="true"] {
+  border-color: var(--accent-cyan);
+  background: var(--bg-surface-elevated);
+}
+
+.dash-card-btn[aria-selected="true"]::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
   border-block-end: 3px solid var(--accent-cyan);
+  border-radius: 0 0 10px 10px;
+}
+
+.dash-btn-icon {
+  font-size: 1.55rem;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dash-btn-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.dash-btn-body strong {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dash-btn-body small {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.dash-reveal-panel:not([hidden]) {
+  animation: heroSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-animated-title,
+  .hero-animated-desc,
+  .dash-reveal-panel:not([hidden]) {
+    animation: none;
+  }
 }
 
 .tab-panel-intro {
